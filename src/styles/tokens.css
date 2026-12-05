@@ -5,58 +5,54 @@
 :root {
   --radius: 0.625rem;
 
-  /* ── Light mode palette ─────────────────────────────────────────
-     Character: clean, editorial, cool-neutral.
-     Background stays near-white with a hint of cool grey so text
-     reads at max contrast and accents don't fight the surface.
-     Accent: deep ink-blue (#1A56A0) — confident, not aggressive.
-     Secondary accent: slate-teal (#2E6B8A) replaces forest-sage.    */
-  --background: #F5F6F8;
-  --foreground: #111318;
-  --card: #EDEEF1;
-  --card-foreground: #111318;
-  --popover: #EDEEF1;
-  --popover-foreground: #111318;
-  --primary: #1A56A0;
-  --primary-foreground: #F5F6F8;
-  --secondary: rgba(17, 19, 24, 0.06);
-  --secondary-foreground: #111318;
-  --muted: rgba(17, 19, 24, 0.06);
-  --muted-foreground: #4A5568;
-  --accent: rgba(26, 86, 160, 0.10);
-  --accent-foreground: #111318;
+  /* ── Light mode palette ───────────────────────────────────────── */
+  --background: #FAF8F4;
+  --foreground: #1C1A17;
+  --card: #FFFFFF;
+  --card-foreground: #1C1A17;
+  --popover: #FFFFFF;
+  --popover-foreground: #1C1A17;
+  --primary: #D98E04;
+  --primary-foreground: #1C1A17;
+  --secondary: rgba(28, 26, 23, 0.06);
+  --secondary-foreground: #1C1A17;
+  --muted: rgba(28, 26, 23, 0.06);
+  --muted-foreground: #6F675B;
+  --accent: rgba(217, 142, 4, 0.12);
+  --accent-foreground: #1C1A17;
   --destructive: #DC2626;
-  --destructive-foreground: #F5F6F8;
-  --border: rgba(17, 19, 24, 0.12);
-  --input: rgba(17, 19, 24, 0.14);
-  --ring: #1A56A0;
+  --destructive-foreground: #FAF8F4;
+  --border: #E7E1D6;
+  --input: #E7E1D6;
+  --ring: #B06F00;
+  --accent-hover: #B06F00;
+  --accent-hover-foreground: #121110;
 
   /* Surface & Border Aliases */
-  --bg: #F5F6F8;
-  --surface: #EDEEF1;
-  --panel: #EDEEF1;
-  --line: rgba(17, 19, 24, 0.12);
+  --bg: #FAF8F4;
+  --surface: #FFFFFF;
+  --panel: #FFFFFF;
+  --line: #E7E1D6;
 
-  /* Palette used throughout global.css via --blue / --cyan / --ice-* */
-  --blue-primary: #1A56A0;
-  --blue: #1A56A0;
-  --sky: #2E6B8A;
-  --cyan: #2E6B8A;
-  --cyan-bright: #111318;
-  --indigo: #1A56A0;
-  --sage: #2E6B8A;
-  --ice-text: #111318;
-  --ice-muted: #4A5568;
-  --focus-ring: #1A56A0;
+  /* Legacy aliases: darker amber keeps small accent text legible. */
+  --blue-primary: #D98E04;
+  --blue: #9C6200;
+  --sky: #9C6200;
+  --cyan: #9C6200;
+  --cyan-bright: #9C6200;
+  --indigo: #9C6200;
+  --sage: #9C6200;
+  --ice-text: #1C1A17;
+  --ice-muted: #6F675B;
+  --focus-ring: #9C6200;
 
-  /* Ambient shadow on cards — replaces dark-mode glow */
-  --card-shadow: 0 2px 12px rgba(17,19,24,.07), 0 1px 3px rgba(17,19,24,.05);
+  --card-shadow: 0 2px 12px rgba(28, 26, 23, 0.07), 0 1px 3px rgba(28, 26, 23, 0.05);
 
   --display: 'Space Grotesk', sans-serif;
   --mono: 'IBM Plex Mono', monospace;
   font-family: 'DM Sans', sans-serif;
-  color: #111318;
-  background: #F5F6F8;
+  color: #1C1A17;
+  background: #FAF8F4;
   color-scheme: light;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -80,6 +76,8 @@
   --border: rgba(245, 242, 235, 0.12);
   --input: rgba(245, 242, 235, 0.14);
   --ring: #F59E0B;
+  --accent-hover: #FBBF24;
+  --accent-hover-foreground: #121110;
   --bg: #121110;
   --surface: #1C1A17;
   --panel: #1C1A17;

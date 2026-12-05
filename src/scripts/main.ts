@@ -1,7 +1,7 @@
+import '../styles/works-books.css';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import SplitType from 'split-type';
-import type { LaptopController } from './laptop-3d';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -47,6 +47,8 @@ const initActiveNav = () => {
 };
 
 let cleanup: (() => void) | undefined;
+let booksCleanup: (() => void) | undefined;
+let booksToken = 0;
 
 const init = () => {
   cleanup?.();
@@ -306,6 +308,19 @@ const init = () => {
       };
     }
 
+    // ── 3D book covers for the Works carousel (shared WebGL canvas, lazy-loaded) ──
+    const workStage = document.querySelector<HTMLElement>('[data-drag-gallery]');
+    if (workStage) {
+      const token = ++booksToken;
+      import('./work-books-3d')
+        .then(({ initWorkBooks3D }) => {
+          if (token !== booksToken || !workStage.isConnected) return;
+          booksCleanup?.();
+          booksCleanup = initWorkBooks3D(workStage);
+        })
+        .catch(() => {});
+    }
+
     // ── Cursor glow (quickTo avoids creating new tweens on every pointermove) ──
     let cursorCleanup: (() => void) | undefined;
     if (window.matchMedia('(pointer:fine)').matches) {
@@ -332,30 +347,11 @@ const init = () => {
       cursorCleanup = () => window.removeEventListener('pointermove', move);
     }
 
-    // ── 3D Laptop Asset (Lazy-loaded WebGL after initial idle, desktop only) ──
-    let laptopController: LaptopController | null = null;
-    let laptopDisposed = false;
-    const laptopCanvas = document.querySelector<HTMLCanvasElement>('#laptop-canvas');
-    if (laptopCanvas && window.matchMedia('(min-width: 1024px)').matches && !reduceMotion) {
-      const load3D = () => {
-        if (laptopDisposed) return;
-        import('./laptop-3d').then(({ initLaptop3D }) => {
-          if (laptopDisposed) return;
-          laptopController = initLaptop3D(laptopCanvas);
-        }).catch(() => {});
-      };
-      if ('requestIdleCallback' in window) {
-        (window as Window & { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback(load3D, { timeout: 1500 });
-      } else {
-        setTimeout(load3D, 200);
-      }
-    }
-
     // ── Reduced motion: tampilkan semua, tanpa animasi/Observer ───────
     if (reduceMotion) {
       document.documentElement.classList.remove('is-fullpage');
       document.querySelectorAll<HTMLElement>('.project-card, .reveal-up, [data-reveal-text]').forEach(el => { el.style.opacity = '1'; el.style.transform = 'none'; });
-      cleanup = () => { laptopDisposed = true; menuCleanup(); galleryCleanup?.(); cursorCleanup?.(); laptopController?.destroy(); ctx.revert(); };
+      cleanup = () => { menuCleanup(); galleryCleanup?.(); cursorCleanup?.(); ctx.revert(); };
       return;
     }
 
@@ -378,9 +374,7 @@ const init = () => {
       }).catch(() => {});
       cleanup = () => {
         disposed = true;
-        laptopDisposed = true;
         menuCleanup(); galleryCleanup?.(); cursorCleanup?.();
-        laptopController?.destroy();
         fullpage?.destroy();
         ctx.revert();
         splitInstances.forEach(s => s.revert());
@@ -417,7 +411,7 @@ const init = () => {
 
     cleanup = () => {
       disposed = true;
-      laptopDisposed = true; menuCleanup(); galleryCleanup?.(); cursorCleanup?.(); laptopController?.destroy();
+      menuCleanup(); galleryCleanup?.(); cursorCleanup?.();
       ctx.revert(); splitInstances.forEach(s => s.revert());
       lenisInstance?.destroy();
       if (rafFn) gsap.ticker.remove(rafFn);
@@ -426,4 +420,10 @@ const init = () => {
 };
 
 document.addEventListener('astro:page-load', init);
-document.addEventListener('astro:before-swap', () => { cleanup?.(); navCleanup?.(); }, { once: false });
+document.addEventListener('astro:before-swap', () => {
+  cleanup?.();
+  navCleanup?.();
+  booksToken++;
+  booksCleanup?.();
+  booksCleanup = undefined;
+}, { once: false });

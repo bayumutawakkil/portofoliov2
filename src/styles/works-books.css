@@ -1,0 +1,31 @@
+/* ── Works: kartu diganti buku 3D (src/scripts/work-books-3d.ts) ──────────
+   Canvas WebGL bersama berada di belakang kartu. Panel kartu lama
+   (border, latar, wash, ilustrasi CSS) disembunyikan hanya setelah
+   buku berhasil dimuat, sehingga tanpa WebGL tampilan lama tetap ada. */
+#work .works-book-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+#work .works-stage.has-3d-books .works-book-canvas { opacity: 1; }
+#work .works-stage.has-3d-books .project-card { position: relative; z-index: 1; }
+#work .works-stage.has-3d-books .project-css-visual { display: none; }
+#work .works-stage.has-3d-books .project-visual,
+#work .works-stage.has-3d-books .project-visual * {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+#work .works-stage.has-3d-books .project-visual-wash { display: none !important; }
+#work .works-stage.has-3d-books .project-card {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+}

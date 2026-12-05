@@ -11,11 +11,11 @@ export function HeroExploreButton() {
   return (
     <GlowButton
       mode="rotate"
-      colors={["var(--blue)", "var(--cyan)", "var(--blue)", "var(--blue)"]}
+      colors={["var(--primary)", "var(--accent-hover)", "var(--primary)", "var(--primary)"]}
       blur="medium"
       duration={6}
       glowScale={1.03}
-      className="h-[50px] gap-8 rounded-md bg-[var(--blue)] px-5 text-[12px] font-bold text-[var(--bg)] hover:bg-[var(--blue)]"
+      className="h-[50px] gap-8 rounded-md bg-[var(--primary)] px-5 text-[12px] font-bold text-[var(--primary-foreground)] hover:bg-[var(--accent-hover)] hover:text-[var(--accent-hover-foreground)]"
       onClick={() => {
         if (document.documentElement.classList.contains("is-fullpage")) {
           window.dispatchEvent(
@@ -69,7 +69,7 @@ export function ContactActions({ email, cvUrl }: { email: string; cvUrl?: string
       <MagneticButton
         strength={0.35}
         radius={120}
-        className="h-12 rounded-md bg-[var(--blue)] px-6 text-[13px] font-bold text-[var(--bg)] shadow-[0_8px_24px_color-mix(in_srgb,_var(--blue)_25%,_transparent)] transition-colors hover:bg-[var(--blue)]"
+        className="h-12 rounded-md bg-[var(--primary)] px-6 text-[13px] font-bold text-[var(--primary-foreground)] shadow-[0_8px_24px_color-mix(in_srgb,_var(--primary)_25%,_transparent)] transition-colors hover:bg-[var(--accent-hover)] hover:text-[var(--accent-hover-foreground)]"
         onClick={() => {
           window.location.href = `mailto:${email}`;
         }}
