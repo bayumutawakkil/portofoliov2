@@ -275,7 +275,8 @@ function initFullpageDesktop(root: HTMLElement): FullpageController {
   // Jika gestur (touch/drag) dimulai di atas [data-drag-gallery], jangan picu pindah
   // section (cegah rambatan vertikal tak sengaja) — slider meng-handle horizontal.
   const allowTarget = (target: EventTarget | null) =>
-    !(target as HTMLElement | null)?.closest('input, textarea, select, [contenteditable="true"]');
+    !document.documentElement.classList.contains('work-detail-open') &&
+    !(target as HTMLElement | null)?.closest('input, textarea, select, [contenteditable="true"], [data-work-detail-panel]');
 
   const atEdgeForIntent = (el: HTMLElement, intentNext: boolean) => {
     const max = el.scrollHeight - el.clientHeight;
@@ -334,6 +335,7 @@ function initFullpageDesktop(root: HTMLElement): FullpageController {
   let wheelTotal = 0;
   let wheelReset = 0;
   const onWheel = (e: WheelEvent) => {
+    if (document.documentElement.classList.contains('work-detail-open')) return;
     if (!allowTarget(e.target) || animating || heroBusy) { e.preventDefault(); return; }
     if (shouldConsumeInternally(e.target, e.deltaY > 0)) return;
 

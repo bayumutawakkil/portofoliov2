@@ -139,6 +139,8 @@ const init = () => {
         while (state.x > 0 && g++ < 100) { const l = galleryTrack.lastElementChild; if (!l) break; galleryTrack.prepend(l); state.x -= step; }
       };
 
+      const galleryDots = gallery ? Array.from(gallery.querySelectorAll<HTMLButtonElement>('[data-gallery-dot]')) : [];
+
       const renderPosition = () => {
         gsap.set(galleryTrack, { x: state.x });
         const nearest = galleryCards.reduce((best, card) => {
@@ -147,6 +149,11 @@ const init = () => {
           return dist < best.dist ? { idx: Number(card.dataset.index ?? 0), dist } : best;
         }, { idx: 0, dist: Infinity });
         if (galleryProgress) galleryProgress.textContent = `${String(nearest.idx + 1).padStart(2,'0')} / ${String(galleryCards.length).padStart(2,'0')}`;
+        galleryDots.forEach((dot) => {
+          const active = Number(dot.dataset.galleryDot ?? -1) === nearest.idx;
+          dot.classList.toggle('is-active', active);
+          dot.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
       };
 
       const setPosition = (v: number) => { state.x = v; recycleTrack(); renderPosition(); };
@@ -220,9 +227,18 @@ const init = () => {
         else { rafActive = false; gsap.ticker.remove(tick); snapToNearest(); }
       };
 
+      const focusCardByIndex = (targetIdx: number) => {
+        if (dragging || document.documentElement.classList.contains('work-detail-open')) return;
+        const targetCard = galleryCards.find((c) => Number(c.dataset.index ?? -1) === targetIdx);
+        if (!targetCard) return;
+        const desired = gallery.clientWidth * 0.32 - (targetCard.offsetLeft + targetCard.offsetWidth / 2);
+        animateTo(desired);
+      };
+
       // Pointer drag handlers (axis-locked: vertikal -> lepas agar native scroll section, horizontal -> drag slider)
       let startX = 0, startY = 0, axis: 'x' | 'y' | null = null;
       const pointerDown = (e: PointerEvent) => {
+        if (document.documentElement.classList.contains('work-detail-open')) return;
         if (e.pointerType === 'mouse' && e.button !== 0) return;
         if ((e.target as HTMLElement | null)?.closest('[data-gallery-prev],[data-gallery-next],[data-gallery-nav]')) return;
         pointerId = e.pointerId; dragging = true; stepping = false; dragDistance = 0; axis = null;
@@ -292,11 +308,18 @@ const init = () => {
       gallery.addEventListener('focusin', onFocusIn);
       prevBtn?.addEventListener('click', () => stepGallery(-1));
       nextBtn?.addEventListener('click', () => stepGallery(1));
+      const dotHandlers: Array<[HTMLButtonElement, () => void]> = [];
+      galleryDots.forEach((dot) => {
+        const handler = () => focusCardByIndex(Number(dot.dataset.galleryDot ?? 0));
+        dot.addEventListener('click', handler);
+        dotHandlers.push([dot, handler]);
+      });
       window.addEventListener('resize', onResize);
       setPosition(state.x); resetDragTransform();
 
       galleryCleanup = () => {
         rafActive = false; gsap.ticker.remove(tick); settleTween?.kill();
+        dotHandlers.forEach(([dot, handler]) => dot.removeEventListener('click', handler));
         gallery.removeEventListener('pointerdown', pointerDown);
         gallery.removeEventListener('pointermove', pointerMove);
         gallery.removeEventListener('pointerup', pointerUp);

@@ -16,8 +16,10 @@ import {
 } from '../components/interactive/PortfolioUX';
 import { profile, capabilities, experience } from '../data/site';
 import { getOrderedProjects } from '../data/project-gallery';
+import { enrichWorkProjects } from '../data/project-enrichment';
 
 const galleryProjects = await getOrderedProjects();
+const enrichedProjects = await enrichWorkProjects(galleryProjects);
 const siteUrl = Astro.site ?? new URL(Astro.url.origin);
 const personJsonLd = {
   '@context': 'https://schema.org',
@@ -122,35 +124,119 @@ const personJsonLd = {
         </div>
 
         <!-- Slider: flex-1 + min-h-0 agar muat 100dvh; swipe horizontal untuk geser proyek -->
-        <div class="works-stage relative flex min-h-0 w-full flex-1 items-center" data-drag-gallery role="region" aria-roledescription="carousel" aria-label="Selected works" tabindex="0">
-          <div class="works-stage-top"><span data-gallery-progress aria-live="polite" aria-atomic="true">01 / {String(galleryProjects.length).padStart(2, '0')}</span></div>
+        <div class="works-stage relative flex min-h-0 w-full flex-1 flex-col justify-center" data-drag-gallery role="region" aria-roledescription="carousel" aria-label="Selected works" tabindex="0">
           <div class="project-list" data-gallery-track>
             {galleryProjects.map((entry, index) => {
               const project = entry.data;
               const title = project.shortTitle ?? project.title;
               const category = project.shortCategory ?? project.category;
               return (
-                <article class={`project-card project-${project.accent}`} data-project-card data-category={category} data-gallery-card data-index={index}>
-                  <a class="project-card-link" href={`/projects/${entry.id}`} aria-label={`Read case study: ${project.title}`}>
+                <article
+                  class={`project-card project-${project.accent}`}
+                  data-project-card
+                  data-category={category}
+                  data-gallery-card
+                  data-index={index}
+                  data-project-slug={entry.id}
+                  data-cover-image={project.coverImage ?? `/images/projects/${entry.id}.webp`}
+                >
+                  <a class="project-card-link" href={`/projects/${entry.id}`} aria-label={`Inspect ${project.title}`}>
                     <div class="project-visual" data-project-tilt>
                       <ProjectVisual slug={entry.id} title={title} category={category} accent={project.accent} />
                       <div class="project-visual-wash"></div>
-                      <div class="visual-top"><span>CASE STUDY / {String(index + 1).padStart(2, '0')}</span><span>{project.year}</span></div>
-                      <span class="visual-watermark">{String(index + 1).padStart(2, '0')}</span>
-                      <span class="visual-open">OPEN PROJECT <b>↗</b></span>
                     </div>
                     <div class="project-info">
                       <div class="project-meta"><span>{category}</span><span>{project.year}</span></div>
-                      <div class="project-title-row"><h3>{title}</h3><span class="project-link" aria-hidden="true">↗</span></div>
+                      <div class="project-title-row"><h3>{title}</h3></div>
                     </div>
                   </a>
                 </article>
               );
             })}
           </div>
-          <Button variant="outline" size="icon" className="works-nav works-nav-prev rounded-full border-[var(--line)] bg-[var(--surface)] text-foreground hover:bg-[color-mix(in_srgb,_var(--foreground)_6%,_transparent)] max-lg:hidden" type="button" data-gallery-prev aria-label="Previous project">←</Button>
-          <Button variant="outline" size="icon" className="works-nav works-nav-next rounded-full border-[var(--line)] bg-[var(--surface)] text-foreground hover:bg-[color-mix(in_srgb,_var(--foreground)_6%,_transparent)] max-lg:hidden" type="button" data-gallery-next aria-label="Next project">→</Button>
+
+          <div class="works-shelf-nav" data-gallery-nav>
+            <span class="works-shelf-counter" data-gallery-progress aria-live="polite" aria-atomic="true">01 / {String(galleryProjects.length).padStart(2, '0')}</span>
+            <div class="works-shelf-dots" role="tablist" aria-label="Select project">
+              {galleryProjects.map((entry, index) => (
+                <button
+                  type="button"
+                  class:list={['works-shelf-dot', index === 0 && 'is-active']}
+                  data-gallery-dot={index}
+                  aria-label={`Focus ${entry.data.shortTitle ?? entry.data.title}`}
+                  aria-selected={index === 0 ? 'true' : 'false'}
+                />
+              ))}
+            </div>
+          </div>
+
+          <script
+            type="application/json"
+            data-works-projects
+            set:html={JSON.stringify(enrichedProjects)}
+          />
         </div>
+
+        <aside
+          class="work-detail-panel"
+          data-work-detail-panel
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="work-detail-title"
+          aria-hidden="true"
+          hidden
+        >
+          <div class="work-detail-sheet">
+            <div class="work-detail-header">
+              <div class="work-detail-eyebrow">
+                <span data-work-detail-category>CATEGORY</span>
+                <span aria-hidden="true">·</span>
+                <span data-work-detail-year>2026</span>
+              </div>
+              <div class="work-detail-controls">
+                <button type="button" class="work-detail-close" data-work-detail-close aria-label="Close project details">✕</button>
+              </div>
+            </div>
+
+            <h3 id="work-detail-title" class="work-detail-title" data-work-detail-title>Project Title</h3>
+            <p class="work-detail-summary" data-work-detail-summary></p>
+
+            <div class="work-detail-meta-grid">
+              <div class="work-detail-meta-block">
+                <span class="work-detail-label">ROLE</span>
+                <p class="work-detail-value" data-work-detail-role></p>
+              </div>
+              <div class="work-detail-meta-block">
+                <span class="work-detail-label">STATUS</span>
+                <p class="work-detail-value" data-work-detail-status></p>
+              </div>
+            </div>
+
+            <div class="work-detail-section" data-work-detail-stack-wrap>
+              <span class="work-detail-label">TECH STACK</span>
+              <div class="work-detail-stack" data-work-detail-stack></div>
+            </div>
+
+            <div class="work-detail-section" data-work-detail-features-wrap>
+              <span class="work-detail-label">KEY FEATURES</span>
+              <ul class="work-detail-features" data-work-detail-features></ul>
+            </div>
+
+            <div class="work-detail-book-controls">
+              <button type="button" class="work-detail-page-btn is-toggle" data-work-detail-toggle-book>Open Book</button>
+              <div class="work-detail-page-nav" data-work-page-nav>
+                <button type="button" class="work-detail-page-btn" data-work-page-prev aria-label="Previous page">← Prev</button>
+                <span class="work-detail-page-indicator" data-work-page-indicator aria-live="polite">COVER</span>
+                <button type="button" class="work-detail-page-btn" data-work-page-next aria-label="Next page">Next →</button>
+              </div>
+            </div>
+
+            <div class="work-detail-footer">
+              <div class="work-detail-actions" data-work-detail-actions></div>
+              <span class="work-detail-hint">Drag book to rotate · Drag pages or ←/→ to flip · Esc to close</span>
+            </div>
+          </div>
+        </aside>
 
         <div class="work-foot z-[6] shrink-0 pt-[clamp(6px,1.2vh,14px)]"><span>2023 — 2026</span><a href="/projects">VIEW ALL WORKS <span>↗</span></a></div>
       </section>

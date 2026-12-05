@@ -18,6 +18,8 @@ const projects = defineCollection({
       externalUrl: z.url().optional(),
       repoUrl: z.url().optional(),
       demoUrl: z.url().optional(),
+      githubRepo: z.string().optional(),
+      liveUrl: z.url().optional(),
       summary: z.string(),
       role: z.string().optional(),
       problem: z.string().optional(),
@@ -25,6 +27,8 @@ const projects = defineCollection({
       outcome: z.string().optional(),
       cover: image().optional(),
       coverAlt: z.string().optional(),
+      coverImage: z.string().optional(),
+      features: z.array(z.string()).optional(),
       metrics: z
         .array(
           z.object({

@@ -1,31 +1,424 @@
-/* ── Works: kartu diganti buku 3D (src/scripts/work-books-3d.ts) ──────────
-   Canvas WebGL bersama berada di belakang kartu. Panel kartu lama
-   (border, latar, wash, ilustrasi CSS) disembunyikan hanya setelah
-   buku berhasil dimuat, sehingga tanpa WebGL tampilan lama tetap ada. */
+/* ── Works: 3D Book Shelf & Interactive Detail View (src/scripts/work-books-3d.ts) ──
+   Single unified WebGL canvas behind/over the shelf. Without WebGL, the CSS
+   cards remain visible as a graceful fallback. */
 #work .works-book-canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 0;
+  z-index: 2;
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.6s ease;
 }
-#work .works-stage.has-3d-books .works-book-canvas { opacity: 1; }
-#work .works-stage.has-3d-books .project-card { position: relative; z-index: 1; }
-#work .works-stage.has-3d-books .project-css-visual { display: none; }
+
+#work .works-stage.has-3d-books .works-book-canvas {
+  opacity: 1;
+}
+
+#work .works-stage.has-3d-books .project-card {
+  position: relative;
+  z-index: 1;
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+}
+
+#work .works-stage.has-3d-books .project-css-visual {
+  display: none;
+}
+
 #work .works-stage.has-3d-books .project-visual,
 #work .works-stage.has-3d-books .project-visual * {
   background: transparent !important;
   border-color: transparent !important;
   box-shadow: none !important;
 }
-#work .works-stage.has-3d-books .project-visual-wash { display: none !important; }
-#work .works-stage.has-3d-books .project-card {
-  background: transparent !important;
-  border-color: transparent !important;
-  box-shadow: none !important;
-  border-radius: 0 !important;
-  padding: 0 !important;
+
+#work .works-stage.has-3d-books .project-visual-wash {
+  display: none !important;
+}
+
+/* ── Minimal bottom shelf navigation (counter + dots) ── */
+#work .works-shelf-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: clamp(4px, 1vh, 12px);
+  position: relative;
+  z-index: 12;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+#work .works-shelf-counter {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--ice-muted);
+}
+
+#work .works-shelf-dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#work .works-shelf-dot {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--ice-muted) 45%, transparent);
+  background: transparent;
+  cursor: pointer;
+  transition: width 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+}
+
+#work .works-shelf-dot:hover {
+  border-color: var(--primary);
+}
+
+#work .works-shelf-dot.is-active {
+  width: 22px;
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+/* ── Detail View state transitions ── */
+#work.is-detail-open .works-book-canvas {
+  pointer-events: auto;
+  z-index: 55;
+  cursor: grab;
+}
+
+#work.is-detail-open .works-book-canvas:active {
+  cursor: grabbing;
+}
+
+#work.is-detail-open .project-list,
+#work.is-detail-open .works-shelf-nav,
+#work.is-detail-open #work-title,
+#work.is-detail-open .work-label,
+#work.is-detail-open .work-foot {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+/* ── Project Detail Panel (Right Drawer on Desktop, Bottom Sheet on Mobile) ── */
+.work-detail-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: calc(var(--nav-h, 64px) + 20px) clamp(20px, 4vw, 56px) 24px;
+}
+
+.work-detail-sheet {
+  pointer-events: auto;
+  width: min(460px, 44vw);
+  max-height: calc(100dvh - var(--nav-h, 64px) - 48px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: clamp(22px, 2.8vw, 32px);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  border: 1px solid var(--line);
+  box-shadow:
+    0 24px 64px -16px rgba(0, 0, 0, 0.55),
+    0 0 0 1px color-mix(in srgb, var(--primary) 10%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  color: var(--foreground);
+  opacity: 0;
+  transform: translateX(28px);
+  transition: opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.work-detail-panel.is-open .work-detail-sheet {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.work-detail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.work-detail-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+.work-detail-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.work-detail-close {
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--foreground) 4%, transparent);
+  color: var(--foreground);
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.work-detail-close:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+}
+
+.work-detail-title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(1.65rem, 2.6vw, 2.25rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  color: var(--ice-text);
+}
+
+.work-detail-summary {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--muted-foreground);
+}
+
+.work-detail-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.work-detail-meta-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.work-detail-label {
+  display: block;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ice-muted);
+}
+
+.work-detail-value {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ice-text);
+}
+
+.work-detail-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.work-detail-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.work-detail-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--foreground) 4%, transparent);
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ice-text);
+}
+
+.work-detail-features {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted-foreground);
+}
+
+.work-detail-features li::marker {
+  color: var(--primary);
+}
+
+.work-detail-book-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--foreground) 3%, transparent);
+}
+
+.work-detail-page-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.work-detail-page-btn {
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--foreground) 4%, transparent);
+  color: var(--ice-text);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+}
+
+.work-detail-page-btn:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+}
+
+.work-detail-page-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.work-detail-page-btn.is-toggle.is-active {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+}
+
+.work-detail-page-indicator {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--ice-muted);
+  min-width: 56px;
+  text-align: center;
+}
+
+.work-detail-footer {
+  margin-top: 4px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.work-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.work-detail-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--foreground) 4%, transparent);
+  color: var(--ice-text);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.work-detail-action:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.work-detail-action.is-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 600;
+}
+
+.work-detail-action.is-primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: var(--accent-hover-foreground);
+}
+
+.work-detail-hint {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--ice-muted);
+}
+
+@media (max-width: 1023px) {
+  .work-detail-panel {
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0 12px 12px;
+  }
+
+  .work-detail-sheet {
+    width: 100%;
+    max-width: 560px;
+    max-height: 54dvh;
+    border-radius: 20px;
+    transform: translateY(28px);
+  }
+
+  .work-detail-panel.is-open .work-detail-sheet {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .work-detail-sheet,
+  #work .works-book-canvas,
+  #work .works-shelf-nav,
+  #work .works-shelf-dot {
+    transition: none;
+  }
 }
