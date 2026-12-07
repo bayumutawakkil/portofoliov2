@@ -1,7 +1,6 @@
 import '../styles/works-books.css';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import SplitType from 'split-type';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -331,17 +330,57 @@ const init = () => {
       };
     }
 
-    // ── 3D book covers for the Works carousel (shared WebGL canvas, lazy-loaded) ──
+    // ── 3D book covers for the Works carousel (deferred so Hero LCP/TTI stays fast) ──
     const workStage = document.querySelector<HTMLElement>('[data-drag-gallery]');
+    let booksLoaderCleanup: (() => void) | undefined;
     if (workStage) {
       const token = ++booksToken;
-      import('./work-books-3d')
-        .then(({ initWorkBooks3D }) => {
-          if (token !== booksToken || !workStage.isConnected) return;
-          booksCleanup?.();
-          booksCleanup = initWorkBooks3D(workStage);
-        })
-        .catch(() => {});
+      let started = false;
+      const loadBooks3D = () => {
+        if (started || token !== booksToken || !workStage.isConnected) return;
+        started = true;
+        booksLoaderCleanup?.();
+        booksLoaderCleanup = undefined;
+        import('./work-books-3d')
+          .then(({ initWorkBooks3D }) => {
+            if (token !== booksToken || !workStage.isConnected) return;
+            booksCleanup?.();
+            booksCleanup = initWorkBooks3D(workStage);
+          })
+          .catch(() => {});
+      };
+
+      const onSectionChange = (e: Event) => {
+        const id = (e as CustomEvent<{ sectionId?: string }>).detail?.sectionId;
+        if (id === 'about' || id === 'work') loadBooks3D();
+      };
+      window.addEventListener('section:change', onSectionChange);
+
+      let io: IntersectionObserver | undefined;
+      if ('IntersectionObserver' in window) {
+        io = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) loadBooks3D();
+          },
+          { rootMargin: '300px 0px' }
+        );
+        io.observe(workStage);
+      }
+
+      const idleId =
+        typeof window.requestIdleCallback === 'function'
+          ? window.requestIdleCallback(loadBooks3D, { timeout: 2200 })
+          : globalThis.setTimeout(loadBooks3D, 1200);
+
+      booksLoaderCleanup = () => {
+        window.removeEventListener('section:change', onSectionChange);
+        io?.disconnect();
+        if (typeof window.cancelIdleCallback === 'function' && typeof window.requestIdleCallback === 'function') {
+          window.cancelIdleCallback(idleId);
+        } else {
+          globalThis.clearTimeout(idleId);
+        }
+      };
     }
 
     // ── Cursor glow (quickTo avoids creating new tweens on every pointermove) ──
@@ -374,17 +413,9 @@ const init = () => {
     if (reduceMotion) {
       document.documentElement.classList.remove('is-fullpage');
       document.querySelectorAll<HTMLElement>('.project-card, .reveal-up, [data-reveal-text]').forEach(el => { el.style.opacity = '1'; el.style.transform = 'none'; });
-      cleanup = () => { menuCleanup(); galleryCleanup?.(); cursorCleanup?.(); ctx.revert(); };
+      cleanup = () => { booksLoaderCleanup?.(); menuCleanup(); galleryCleanup?.(); cursorCleanup?.(); ctx.revert(); };
       return;
     }
-
-    // ── Split hero title (desktop only; elemen mobile/hero stepped tidak memakai [data-split]) ──
-    const splitInstances: SplitType[] = [];
-    document.querySelectorAll<HTMLElement>('[data-split]').forEach(el => {
-      const split = new SplitType(el, { types: 'chars', tagName: 'span' });
-      splitInstances.push(split);
-      gsap.from(split.chars, { yPercent: 115, opacity: 0, rotateX: -45, stagger: 0.025, duration: 1.05, ease: 'power4.out', delay: 0.25 });
-    });
 
     // ── Homepage fullpage (Desktop only >=1024px via matchMedia; Mobile = native scroll) ─
     // GSAP Observer + overflow-hidden hanya di desktop.
@@ -397,10 +428,10 @@ const init = () => {
       }).catch(() => {});
       cleanup = () => {
         disposed = true;
+        booksLoaderCleanup?.();
         menuCleanup(); galleryCleanup?.(); cursorCleanup?.();
         fullpage?.destroy();
         ctx.revert();
-        splitInstances.forEach(s => s.revert());
       };
       return;
     }
@@ -434,8 +465,9 @@ const init = () => {
 
     cleanup = () => {
       disposed = true;
+      booksLoaderCleanup?.();
       menuCleanup(); galleryCleanup?.(); cursorCleanup?.();
-      ctx.revert(); splitInstances.forEach(s => s.revert());
+      ctx.revert();
       lenisInstance?.destroy();
       if (rafFn) gsap.ticker.remove(rafFn);
     };

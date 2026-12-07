@@ -19,7 +19,7 @@ features:
 # TODO(placeholder): Ganti dengan URL repositori spesifik CUANKU
 externalUrl: https://github.com/bayumutawakkil
 repoUrl: https://github.com/bayumutawakkil
-summary: Platform keuangan untuk UMKM.
+summary: Mobile-first financial bookkeeping and cashflow visibility platform built for MSMEs.
 ---
 
 Deskripsi lengkap proyek ini akan ditambahkan.

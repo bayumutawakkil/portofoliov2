@@ -16,7 +16,7 @@ features:
   - Session-validated attendance with geofencing
   - Proof upload & verification workflow
   - Role-based access control (RBAC)
-summary: Sistem informasi manajemen aktivitas dan presensi dengan validasi sesi, geofencing, unggah bukti, serta kontrol akses berbasis peran.
+summary: Campus activity and attendance management information system with session validation, geofencing, proof uploads, and role-based access control.
 ---
 
 SIMAS UNAND mengeksplorasi bagaimana alur presensi dan aktivitas kampus dapat dibuat lebih terstruktur, dapat ditelusuri, dan mudah dipakai.

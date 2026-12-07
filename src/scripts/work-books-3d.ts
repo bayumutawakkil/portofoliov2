@@ -689,7 +689,6 @@ export function initWorkBooks3D(stage: HTMLElement): () => void {
       if (meta.liveUrl) addLink(meta.liveUrl, 'Live Site', true);
       if (meta.repoUrl) addLink(meta.repoUrl, 'Repository', !meta.liveUrl);
       else if (meta.externalUrl) addLink(meta.externalUrl, 'Repository', !meta.liveUrl);
-      addLink(meta.caseStudyUrl, 'Case Study', !meta.liveUrl && !meta.repoUrl && !meta.externalUrl);
     }
   };
 
@@ -890,7 +889,6 @@ export function initWorkBooks3D(stage: HTMLElement): () => void {
 
     if (transitionState === 'entering') {
       flightProgress = Math.min(1, flightProgress + dt * 2.1);
-      const e = easeOutCubic(flightProgress);
       if (flightProgress >= 0.78) revealDetailPanel();
       if (flightProgress >= 1) {
         transitionState = 'inspecting';
@@ -1027,6 +1025,20 @@ export function initWorkBooks3D(stage: HTMLElement): () => void {
     return books.findIndex((b) => b.hitMesh === hitMesh);
   };
 
+  const raycastInspectedBook = (clientX: number, clientY: number): boolean => {
+    if (inspectedIndex < 0 || !updatePointerNdc(clientX, clientY)) return false;
+    const book = books[inspectedIndex];
+    if (!book) return false;
+    raycaster.setFromCamera(pointerNdc, camera);
+    const targets = [
+      book.hitMesh,
+      book.frontCoverMesh,
+      book.backCoverMesh,
+      ...book.leaves.map((l) => l.mesh),
+    ];
+    return raycaster.intersectObjects(targets, false).length > 0;
+  };
+
   const raycastInspectedPages = (clientX: number, clientY: number): boolean => {
     if (inspectedIndex < 0 || !bookOpen || !updatePointerNdc(clientX, clientY)) return false;
     const book = books[inspectedIndex];
@@ -1050,6 +1062,13 @@ export function initWorkBooks3D(stage: HTMLElement): () => void {
     if (draggingPage) {
       pageDragDelta = clamp((e.clientX - pageDragStartX) / 180, -1, 1);
       if (reduced) render(0);
+      return;
+    }
+
+    if (transitionState === 'inspecting') {
+      if (e.pointerType !== 'touch') {
+        canvas.style.cursor = raycastInspectedBook(e.clientX, e.clientY) ? 'pointer' : '';
+      }
       return;
     }
 
@@ -1088,10 +1107,23 @@ export function initWorkBooks3D(stage: HTMLElement): () => void {
   };
 
   const onStageClick = (e: MouseEvent) => {
-    if (transitionState !== 'shelf') return;
-    if ((e.target as HTMLElement | null)?.closest('[data-gallery-nav]')) return;
     const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
     if (dist > 6) return;
+
+    if (transitionState === 'inspecting') {
+      if ((e.target as HTMLElement | null)?.closest('.work-detail-sheet')) return;
+      if (raycastInspectedBook(e.clientX, e.clientY)) {
+        e.preventDefault();
+        e.stopPropagation();
+        setBookOpen(!bookOpen);
+      } else if (e.target === canvas) {
+        closeDetailView();
+      }
+      return;
+    }
+
+    if (transitionState !== 'shelf') return;
+    if ((e.target as HTMLElement | null)?.closest('[data-gallery-nav]')) return;
 
     const hitIdx = raycastBook(e.clientX, e.clientY);
     if (hitIdx >= 0) {
@@ -1133,6 +1165,22 @@ export function initWorkBooks3D(stage: HTMLElement): () => void {
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault();
       stepPage(-1);
+    } else if (e.key === 'Tab' && detailPanel && !detailPanel.hidden) {
+      const sheet = detailPanel.querySelector<HTMLElement>('.work-detail-sheet');
+      if (!sheet) return;
+      const focusables = Array.from(
+        sheet.querySelectorAll<HTMLElement>('a[href], button:not(:disabled), [tabindex]:not([tabindex="-1"])'),
+      ).filter((el) => el.offsetParent !== null);
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && (document.activeElement === first || !sheet.contains(document.activeElement))) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     }
   };
 
@@ -1233,12 +1281,12 @@ export function initWorkBooks3D(stage: HTMLElement): () => void {
       const spineMesh = new Mesh(spineGeo, clothMat);
       spineMesh.position.x = -BOOK_W / 2 + COVER_THICK / 2;
 
-      // Solid inner page block
-      const blockD = BOOK_D - COVER_THICK * 2 - 0.01;
+      // Solid inner page block (must sit behind all 5 hinged leaves)
+      const blockD = BOOK_D - COVER_THICK * 2 - 0.028;
       const blockGeo = new BoxGeometry(PAGE_W, PAGE_H, blockD);
       geometries.push(blockGeo);
       const pageBlockMesh = new Mesh(blockGeo, pagesMat);
-      pageBlockMesh.position.set(0.008, 0, -0.004);
+      pageBlockMesh.position.set(0.008, 0, -0.01);
 
       // Hinged front cover pivot at spine
       const frontCoverPivot = new Group();
@@ -1457,6 +1505,7 @@ export function initWorkBooks3D(stage: HTMLElement): () => void {
     renderer.dispose();
     renderer.forceContextLoss();
     canvas.remove();
+    canvas.style.cursor = '';
     stage.style.cursor = '';
     stage.classList.remove('has-3d-books');
   };

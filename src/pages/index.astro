@@ -3,13 +3,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import ProjectVisual from '../components/ProjectVisual.astro';
 import SectionHeading from '../components/ui/SectionHeading.astro';
-import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import {
   HeroExploreButton,
   AvailabilityBadge,
   ContactActions,
-  ProjectTilt,
   ShimmerLine,
   EdgeProgressiveBlur,
   ScrambleLabel,
@@ -56,35 +54,38 @@ const personJsonLd = {
 
           <!-- Container magazine layout mobile: BAYU -> Foto menimpa (overlap) -> MUTAWAKKIL di belakang bawah foto -->
           <div class="relative max-lg:flex max-lg:flex-col max-lg:justify-center max-lg:items-center max-lg:isolate lg:contents">
-            <!-- BAYU: Sangat besar, tebal, leading-none, text-center di mobile -->
-            <div class="relative z-[1] shrink-0 text-center lg:pointer-events-none lg:absolute lg:inset-x-0 lg:top-1/2 lg:order-none lg:-translate-y-[72%] lg:text-left lg:ml-[10vw] max-lg:-mb-6">
-              <span aria-hidden="true" class="hero-title m-0 block px-2 font-[var(--display)] font-bold tracking-[-0.06em] text-[clamp(5rem,20vw,8rem)] leading-none text-center [text-shadow:0_10px_40px_rgba(0,0,0,0.45)] max-lg:will-change-[transform,opacity] lg:px-[clamp(8px,2vw,24px)] lg:text-[clamp(4rem,20vw,8rem)] lg:leading-none lg:self-start lg:text-left">
+            <!-- BAYU: Mobile = center; Desktop = left-aligned editorial anchor -->
+            <div class="relative z-[1] shrink-0 text-center lg:pointer-events-none lg:absolute lg:left-0 lg:right-auto lg:top-1/2 lg:order-none lg:-translate-y-[92%] lg:text-left max-lg:-mb-4">
+              <span aria-hidden="true" class="hero-title m-0 block px-2 font-[var(--display)] font-bold tracking-[-0.06em] text-[clamp(3.75rem,17vw,7rem)] leading-none text-center [text-shadow:0_10px_40px_rgba(0,0,0,0.45)] max-lg:will-change-[transform,opacity] lg:px-0 lg:text-[clamp(4rem,8.5vw,7.5rem)] lg:leading-[0.9] lg:self-start lg:text-left">
                 <span data-hero-bayu class="inline-block max-lg:!transform-none max-lg:!opacity-100 will-change-transform">BAYU</span>
               </span>
             </div>
 
-            <!-- FOTO glassmorphism: Z-index lebih tinggi (z-[3]), overlap menumpuk teks dengan negative margin (-mt-8 sm:-mt-12) & (-mb-8 sm:-mb-12) -->
+            <!-- FOTO: Mobile = overlap di tengah; Desktop = anchored di kanan dengan soft bottom fade -->
             <div
               data-hero-photo
               aria-hidden="true"
-              class="relative z-[3] flex left-1/2 -translate-x-1/2 w-full max-w-[24rem] shrink items-center justify-center -mt-7 sm:-mt-10 -mb-8 sm:-mb-12 max-w-full max-lg:max-w-[24rem] lg:pointer-events-none lg:absolute lg:bottom-0 lg:m-0 lg:h-full lg:w-auto lg:items-end lg:pb-[clamp(10px,2vh,24px)] lg:opacity-0"
+              class="relative z-[3] flex left-1/2 -translate-x-1/2 w-full max-w-[20rem] sm:max-w-[24rem] shrink items-center justify-center -mt-5 sm:-mt-8 -mb-5 sm:-mb-8 lg:pointer-events-none lg:absolute lg:left-auto lg:right-[4vw] lg:bottom-0 lg:translate-x-0 lg:m-0 lg:h-full lg:w-auto lg:max-w-none lg:items-end lg:pb-0"
             >
-              <div class="relative flex items-center justify-center">
+              <div class="relative flex items-center justify-center lg:h-full lg:items-end">
                 <!-- Soft glow di belakang foto untuk menambah depth majalah -->
                 <div class="hero-aura" aria-hidden="true"></div>
                 <img
-                  src="/bayu.png"
+                  src="/bayu.webp"
                   alt=""
-                  class="h-auto w-full max-h-[46vh] select-none rounded-2xl object-contain object-bottom drop-shadow-[0_25px_50px_rgba(0,0,0,0.85)] filter contrast-[1.03] lg:h-[min(68%,600px)] lg:max-h-none lg:max-w-[24rem]"
+                  width="900"
+                  height="1200"
+                  class="h-auto w-full max-h-[42vh] sm:max-h-[46vh] select-none rounded-2xl object-contain object-bottom drop-shadow-[0_25px_50px_rgba(0,0,0,0.85)] filter contrast-[1.03] lg:h-[min(82%,640px)] lg:max-h-none lg:w-auto lg:max-w-[26rem] lg:rounded-none lg:[mask-image:linear-gradient(to_bottom,black_76%,transparent_100%)] lg:[-webkit-mask-image:linear-gradient(to_bottom,black_76%,transparent_100%)]"
                   loading="eager"
+                  fetchpriority="high"
                   decoding="async"
                 />
               </div>
             </div>
 
-            <!-- MUTAWAKKIL: Di belakang bagian bawah foto dengan z-[1] -->
-            <div class="relative z-[1] shrink-0 text-center lg:pointer-events-none lg:absolute lg:inset-x-0 lg:top-1/2 lg:order-none lg:translate-y-[-2%] lg:text-right lg:mr-[18vw] max-lg:-mt-6">
-              <span aria-hidden="true" class="hero-title m-0 block px-2 font-[var(--display)] font-bold tracking-[-0.06em] text-[clamp(5rem,20vw,8rem)] leading-none text-center [text-shadow:0_10px_40px_rgba(0,0,0,0.45)] max-lg:will-change-[transform,opacity] lg:px-[clamp(8px,2vw,24px)] lg:text-[clamp(4rem,20vw,8rem)] lg:leading-none lg:self-end lg:text-right">
+            <!-- MUTAWAKKIL: Mobile = di bawah foto; Desktop = sejajar kiri di bawah BAYU -->
+            <div class="relative z-[1] shrink-0 text-center lg:pointer-events-none lg:absolute lg:left-0 lg:right-auto lg:top-1/2 lg:order-none lg:translate-y-[-6%] lg:text-left max-lg:-mt-4">
+              <span aria-hidden="true" class="hero-title m-0 block px-2 font-[var(--display)] font-bold tracking-[-0.06em] text-[clamp(2.35rem,11vw,5.25rem)] leading-none text-center [text-shadow:0_10px_40px_rgba(0,0,0,0.45)] max-lg:will-change-[transform,opacity] lg:px-0 lg:text-[clamp(4rem,8.5vw,7.5rem)] lg:leading-[0.9] lg:self-start lg:text-left">
                 <span data-hero-mutawakkil class="inline-block max-lg:!transform-none max-lg:!opacity-100 will-change-transform">MUTAWAKKIL</span>
               </span>
             </div>
@@ -98,7 +99,7 @@ const personJsonLd = {
             <a class="text-link max-lg:hidden" href="#about">More about me <span>↓</span></a>
           </div>
         </div>
-        <div class="hero-index relative z-[4] shrink-0 max-lg:text-[11px] max-lg:hidden" data-hero-meta><span>01 / 07</span><span class="hero-index-line"></span><span>SCROLL</span><span class="scroll-cue">↓</span></div>
+        <div class="hero-index relative z-[4] shrink-0 max-lg:text-[11px] max-lg:hidden" data-hero-meta><span>00 / 06</span><span class="hero-index-line"></span><span>SCROLL</span><span class="scroll-cue">↓</span></div>
       </section>
 
       <section class="manifesto section-pad flex h-auto min-h-[100svh] flex-col overflow-visible lg:h-[calc(100dvh-var(--nav-h))] lg:max-h-[calc(100dvh-var(--nav-h))] lg:min-h-0 lg:overflow-hidden" id="about">
@@ -140,7 +141,7 @@ const personJsonLd = {
                   data-project-slug={entry.id}
                   data-cover-image={project.coverImage ?? `/images/projects/${entry.id}.webp`}
                 >
-                  <a class="project-card-link" href={`/projects/${entry.id}`} aria-label={`Inspect ${project.title}`}>
+                  <a class="project-card-link" href="#work" aria-label={`Inspect ${project.title}`}>
                     <div class="project-visual" data-project-tilt>
                       <ProjectVisual slug={entry.id} title={title} category={category} accent={project.accent} />
                       <div class="project-visual-wash"></div>
@@ -161,6 +162,7 @@ const personJsonLd = {
               {galleryProjects.map((entry, index) => (
                 <button
                   type="button"
+                  role="tab"
                   class:list={['works-shelf-dot', index === 0 && 'is-active']}
                   data-gallery-dot={index}
                   aria-label={`Focus ${entry.data.shortTitle ?? entry.data.title}`}
@@ -233,12 +235,12 @@ const personJsonLd = {
 
             <div class="work-detail-footer">
               <div class="work-detail-actions" data-work-detail-actions></div>
-              <span class="work-detail-hint">Drag book to rotate · Drag pages or ←/→ to flip · Esc to close</span>
+              <span class="work-detail-hint">Tap or click book to open · Drag pages to flip · Drag background to orbit</span>
             </div>
           </div>
         </aside>
 
-        <div class="work-foot z-[6] shrink-0 pt-[clamp(6px,1.2vh,14px)]"><span>2023 — 2026</span><a href="/projects">VIEW ALL WORKS <span>↗</span></a></div>
+        <div class="work-foot z-[6] shrink-0 pt-[clamp(6px,1.2vh,14px)]"><span>2023 — 2026</span><span>SELECTED WORKS</span></div>
       </section>
 
       <!-- 03 — WHAT I BRING: Desktop strict 100dvh with fullpage; Mobile fluid stacked -->
@@ -261,13 +263,13 @@ const personJsonLd = {
           </div>
 
           <!-- Grid: mobile stacked/1-col loose with full text readability; desktop 2x2 compact -->
-          <div class="grid h-auto max-h-full min-h-0 flex-1 grid-cols-1 gap-4 max-lg:gap-6 sm:grid-cols-2 lg:grid-cols-2 lg:grid-rows-[repeat(2,minmax(175px,215px))] lg:content-center lg:gap-5 lg:pr-[clamp(0px,1vw,8px)]">
+          <div class="grid h-auto max-h-full min-h-0 flex-1 grid-cols-1 gap-4 max-lg:gap-6 sm:grid-cols-2 lg:grid-cols-2 lg:grid-rows-[repeat(2,minmax(175px,auto))] lg:content-center lg:gap-5 lg:pr-[clamp(0px,1vw,8px)]">
             {capabilities.map((item, i) => (
               <article
                 class:list={[
                   'cap-card group relative flex h-auto flex-col justify-between overflow-visible rounded-2xl lg:h-full lg:min-h-0 lg:overflow-hidden',
                   'border border-[var(--line)] bg-gradient-to-br from-[color-mix(in_srgb,_var(--foreground)_8%,_transparent)] to-transparent',
-                  'p-5 sm:p-6 backdrop-blur-sm bg-[color-mix(in_srgb,_var(--bg)_55%,_transparent)] shadow-[inset_0_1px_0_var(--line)] lg:p-[clamp(0.6rem,1.8vh,1.2rem)]',
+                  'p-5 sm:p-6 backdrop-blur-sm bg-[color-mix(in_srgb,_var(--bg)_55%,_transparent)] shadow-[inset_0_1px_0_var(--line)] lg:p-[clamp(0.75rem,2vh,1.25rem)]',
                   'transition-all duration-300 ease-out',
                   'hover:-translate-y-1 hover:border-[var(--blue)]/25 hover:from-[color-mix(in_srgb,_var(--foreground)_14%,_transparent)] hover:to-[color-mix(in_srgb,_var(--foreground)_3%,_transparent)]',
                   'hover:shadow-[inset_0_1px_0_var(--line),0_0_0_1px_color-mix(in_srgb,_var(--blue)_12%,_transparent),0_0_28px_color-mix(in_srgb,_var(--blue)_10%,_transparent),0_14px_30px_-16px_color-mix(in_srgb,_var(--foreground)_22%,_transparent)]',
@@ -283,15 +285,14 @@ const personJsonLd = {
 
                 <div class="relative z-[1] flex shrink-0 items-start justify-between gap-1">
                   <Badge variant="outline" className="cap-id rounded-md border-[var(--blue)]/30 bg-[var(--blue)]/10 font-[var(--mono)] text-[10px] max-lg:text-[11px] tracking-[0.14em] text-[var(--blue)]">{item.id}</Badge>
-                  <span class="text-[var(--ice-text)]/50 transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--cyan)]">↗</span>
                 </div>
 
-                <div class="relative z-[1] mt-3 min-h-0 flex-1 lg:mt-[clamp(4px,0.8vh,10px)]">
-                  <h3 class="m-0 font-[var(--display)] text-[1.15rem] font-semibold leading-[1.2] tracking-[-0.02em] text-[var(--ice-text)] lg:text-[clamp(0.95rem,1.8vh,1.35rem)] lg:line-clamp-2">{item.title}</h3>
-                  <p class="m-0 mt-2.5 text-[14px] leading-[1.65] text-[var(--blue)] max-lg:line-clamp-none lg:mt-[clamp(3px,0.6vh,8px)] lg:text-[14px] lg:leading-[1.45] lg:[display:-webkit-box] lg:[-webkit-box-orient:vertical] lg:[-webkit-line-clamp:2] lg:overflow-hidden">{item.desc}</p>
+                <div class="relative z-[1] mt-3 min-h-0 flex-1 lg:mt-[clamp(6px,1vh,12px)]">
+                  <h3 class="m-0 font-[var(--display)] text-[1.15rem] font-semibold leading-[1.2] tracking-[-0.02em] text-[var(--ice-text)] lg:text-[clamp(1rem,1.85vh,1.35rem)]">{item.title}</h3>
+                  <p class="m-0 mt-2.5 text-[14px] leading-[1.6] text-[var(--ice-muted)] lg:mt-[clamp(4px,0.8vh,10px)] lg:text-[14px] lg:leading-[1.55]">{item.desc}</p>
                 </div>
 
-                <div class="relative z-[1] mt-5 shrink-0 pt-2 font-[var(--mono)] text-[10px] max-lg:text-[11px] uppercase tracking-wider text-[var(--blue)] max-lg:line-clamp-none lg:mt-auto lg:pt-[clamp(4px,0.8vh,10px)] lg:text-[10px] lg:[display:-webkit-box] lg:[-webkit-box-orient:vertical] lg:[-webkit-line-clamp:1] lg:overflow-hidden">{item.tags}</div>
+                <div class="relative z-[1] mt-5 shrink-0 pt-2 font-[var(--mono)] text-[10px] max-lg:text-[11px] uppercase tracking-wider text-[var(--blue)] lg:mt-auto lg:pt-[clamp(6px,1vh,12px)] lg:text-[10px]">{item.tags}</div>
               </article>
             ))}
           </div>
@@ -328,7 +329,7 @@ const personJsonLd = {
             <article
               class:list={[
                 'exp-card group relative flex min-h-0 min-w-0 cursor-pointer flex-col overflow-visible lg:overflow-hidden',
-                'rounded-2xl border border-[var(--line)] bg-gradient-to-b from-[color-mix(in_srgb,_var(--foreground)_5%,_transparent)] to-[color-mix(in_srgb,_var(--foreground)_1%,_transparent)] backdrop-blur-sm bg-[color-mix(in_srgb,_var(--bg)_55%,_transparent)] shadow-[inset_0_1px_0_var(--line)] lg:rounded-none lg:border-t lg:border-l-0 lg:border-[var(--line)] lg:first:border-t-0 lg:border-l lg:first:border-l-0',
+                'rounded-2xl border border-[var(--line)] bg-gradient-to-b from-[color-mix(in_srgb,_var(--foreground)_5%,_transparent)] to-[color-mix(in_srgb,_var(--foreground)_1%,_transparent)] backdrop-blur-sm bg-[color-mix(in_srgb,_var(--bg)_55%,_transparent)] shadow-[inset_0_1px_0_var(--line)] lg:rounded-none lg:border-t lg:border-l lg:border-[var(--line)] lg:first:border-t-0 lg:first:border-l-0',
                 'transition-[flex-grow,flex-basis,background-color,opacity] duration-500 ease-in-out',
                 'lg:h-full lg:flex-1 lg:basis-0',
                 i === 0 && 'is-active',
@@ -336,6 +337,7 @@ const personJsonLd = {
               data-exp-card
               data-exp-index={i}
               tabindex="0"
+              aria-expanded={i === 0 ? 'true' : 'false'}
               aria-label={`${item.period} — ${item.title}`}
             >
               <div class="exp-card-top-line pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[var(--blue)]/0 to-transparent transition-all duration-700"></div>
@@ -375,14 +377,14 @@ const personJsonLd = {
                     <span class="font-[var(--mono)] text-[10px] tracking-[0.16em] text-[var(--blue)]">{item.period}</span>
                     <span class="font-[var(--mono)] text-[10px] text-[var(--ice-muted)]">0{i + 1}</span>
                   </div>
-                  <div class="mt-auto min-h-0 overflow-hidden pb-[clamp(2px,0.6vh,8px)]">
-                    <h3 class="m-0 font-[var(--display)] text-[clamp(1.15rem,2.8vh,2rem)] font-semibold leading-[1.02] tracking-[-0.04em] text-[var(--ice-text)] [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] overflow-hidden">
+                  <div class="mt-auto min-h-0 overflow-visible pb-[clamp(2px,0.6vh,8px)]">
+                    <h3 class="m-0 font-[var(--display)] text-[clamp(1.15rem,2.8vh,2rem)] font-semibold leading-[1.05] tracking-[-0.04em] text-[var(--ice-text)]">
                       {item.title}
                     </h3>
-                    <p class="m-0 mt-[clamp(4px,0.8vh,10px)] font-[var(--mono)] text-[10px] uppercase tracking-[0.12em] text-[var(--cyan)] [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:1] overflow-hidden">
+                    <p class="m-0 mt-[clamp(4px,0.8vh,10px)] font-[var(--mono)] text-[10px] uppercase tracking-[0.12em] text-[var(--cyan)]">
                       {item.organization}
                     </p>
-                    <p class="m-0 mt-[clamp(6px,1.1vh,14px)] max-w-[46ch] text-[14px] leading-[1.55] text-[var(--ice-text)] [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:3] overflow-hidden">
+                    <p class="m-0 mt-[clamp(6px,1.1vh,14px)] max-w-[46ch] text-[14px] leading-[1.55] text-[var(--ice-text)]">
                       {item.detail}
                     </p>
                   </div>
@@ -413,6 +415,7 @@ const personJsonLd = {
             {profile.github && <a href={profile.github} target="_blank" rel="noreferrer">GITHUB <span>↗</span></a>}
             {profile.linkedin && <a href={profile.linkedin} target="_blank" rel="noreferrer">LINKEDIN <span>↗</span></a>}
             {profile.instagram && <a href={profile.instagram} target="_blank" rel="noreferrer">INSTAGRAM <span>↗</span></a>}
+            {profile.whatsapp && <a href={profile.whatsapp} target="_blank" rel="noreferrer">WHATSAPP <span>↗</span></a>}
             {profile.email && <a href={`mailto:${profile.email}`}>EMAIL <span>↗</span></a>}
           </div>
         </div>
@@ -422,46 +425,96 @@ const personJsonLd = {
     <div class="cursor-glow" data-cursor-glow></div>
   </div>
   <script>
-    document.querySelectorAll<HTMLElement>('.cap-card').forEach((c) => {
-      let rafId = 0;
-      c.addEventListener('pointermove', (e) => {
-        if (rafId) return;
-        const x = e.clientX;
-        const y = e.clientY;
-        rafId = requestAnimationFrame(() => {
-          const r = c.getBoundingClientRect();
-          c.style.setProperty('--mx', `${x - r.left}px`);
-          c.style.setProperty('--my', `${y - r.top}px`);
-          rafId = 0;
-        });
-      });
-    });
+    let pageCleanup: (() => void) | undefined;
 
-    const expAccordion = document.querySelector<HTMLElement>('[data-exp-accordion]');
-    if (expAccordion) {
-      const cards = Array.from(expAccordion.querySelectorAll<HTMLElement>('[data-exp-card]'));
-      const activate = (target: HTMLElement) => {
-        cards.forEach((card) => {
-          const active = card === target;
-          card.classList.toggle('is-active', active);
-        });
-      };
-      cards.forEach((card) => {
-        card.addEventListener('pointerenter', () => {
-          if (window.matchMedia('(min-width: 1024px)').matches) activate(card);
-        });
-        card.addEventListener('focusin', () => {
-          if (window.matchMedia('(min-width: 1024px)').matches) activate(card);
-        });
-        card.addEventListener('click', () => {
-          const isAlready = card.classList.contains('is-active');
-          if (window.matchMedia('(max-width: 1023px)').matches) {
-            card.classList.toggle('is-active', !isAlready);
-          } else {
-            activate(card);
-          }
-        });
+    const initHomeInteractions = () => {
+      pageCleanup?.();
+      const ac = new AbortController();
+      const { signal } = ac;
+
+      document.querySelectorAll<HTMLElement>('.cap-card').forEach((c) => {
+        let rafId = 0;
+        c.addEventListener(
+          'pointermove',
+          (e) => {
+            if (rafId) return;
+            const x = e.clientX;
+            const y = e.clientY;
+            rafId = requestAnimationFrame(() => {
+              const r = c.getBoundingClientRect();
+              c.style.setProperty('--mx', `${x - r.left}px`);
+              c.style.setProperty('--my', `${y - r.top}px`);
+              rafId = 0;
+            });
+          },
+          { signal }
+        );
       });
-    }
+
+      const expAccordion = document.querySelector<HTMLElement>('[data-exp-accordion]');
+      if (expAccordion) {
+        const cards = Array.from(expAccordion.querySelectorAll<HTMLElement>('[data-exp-card]'));
+        const activate = (target: HTMLElement) => {
+          cards.forEach((card) => {
+            const active = card === target;
+            card.classList.toggle('is-active', active);
+            card.setAttribute('aria-expanded', String(active));
+          });
+        };
+        const toggleMobile = (card: HTMLElement) => {
+          const next = !card.classList.contains('is-active');
+          card.classList.toggle('is-active', next);
+          card.setAttribute('aria-expanded', String(next));
+        };
+        cards.forEach((card) => {
+          card.addEventListener(
+            'pointerenter',
+            () => {
+              if (window.matchMedia('(min-width: 1024px)').matches) activate(card);
+            },
+            { signal }
+          );
+          card.addEventListener(
+            'focusin',
+            () => {
+              if (window.matchMedia('(min-width: 1024px)').matches) activate(card);
+            },
+            { signal }
+          );
+          card.addEventListener(
+            'click',
+            () => {
+              if (window.matchMedia('(max-width: 1023px)').matches) {
+                toggleMobile(card);
+              } else {
+                activate(card);
+              }
+            },
+            { signal }
+          );
+          card.addEventListener(
+            'keydown',
+            (e) => {
+              if (e.key !== 'Enter' && e.key !== ' ') return;
+              e.preventDefault();
+              if (window.matchMedia('(max-width: 1023px)').matches) {
+                toggleMobile(card);
+              } else {
+                activate(card);
+              }
+            },
+            { signal }
+          );
+        });
+      }
+
+      pageCleanup = () => ac.abort();
+    };
+
+    document.addEventListener('astro:page-load', initHomeInteractions);
+    document.addEventListener('astro:before-swap', () => {
+      pageCleanup?.();
+      pageCleanup = undefined;
+    });
   </script>
 </BaseLayout>

@@ -19,7 +19,7 @@ features:
 # TODO(placeholder): Ganti dengan URL repositori spesifik SIMPATIK
 externalUrl: https://github.com/bayumutawakkil
 repoUrl: https://github.com/bayumutawakkil
-summary: Sistem penilaian akademik.
+summary: Academic grading and rubric management system with automated score aggregation and role-scoped views.
 ---
 
 Deskripsi lengkap proyek ini akan ditambahkan.

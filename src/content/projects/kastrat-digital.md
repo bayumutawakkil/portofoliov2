@@ -19,7 +19,7 @@ features:
 # TODO(placeholder): Ganti dengan URL repositori spesifik Kastrat Digital
 externalUrl: https://github.com/bayumutawakkil
 repoUrl: https://github.com/bayumutawakkil
-summary: Eksplorasi pengembangan platform digital untuk mendukung dokumentasi kajian, publikasi, dan kerja kolaboratif organisasi mahasiswa.
+summary: Digital platform exploration for policy brief documentation, publications, and collaborative student organization workflows.
 ---
 
 Kastrat Digital mengeksplorasi bentuk platform yang dapat membantu dokumentasi kajian, publikasi, dan kerja kolaboratif.

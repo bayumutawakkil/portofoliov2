@@ -1,5 +1,6 @@
 import * as React from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Download } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { GlowButton } from "@/components/interactive/unlumen-ui/glow";
 import { MagneticButton } from "@/components/interactive/unlumen-ui/magnetic-button";
 import { Tilt } from "@/components/interactive/unlumen-ui/tilt";
@@ -15,7 +16,7 @@ export function HeroExploreButton() {
       blur="medium"
       duration={6}
       glowScale={1.03}
-      className="h-[50px] gap-8 rounded-md bg-[var(--primary)] px-5 text-[12px] font-bold text-[var(--primary-foreground)] hover:bg-[var(--accent-hover)] hover:text-[var(--accent-hover-foreground)]"
+      className="group h-[50px] gap-8 rounded-md bg-[var(--primary)] px-5 text-[12px] font-bold text-[var(--primary-foreground)] transition-transform duration-150 active:scale-[0.97] hover:bg-[var(--accent-hover)] hover:text-[var(--accent-hover-foreground)]"
       onClick={() => {
         if (document.documentElement.classList.contains("is-fullpage")) {
           window.dispatchEvent(
@@ -28,7 +29,10 @@ export function HeroExploreButton() {
       }}
     >
       <span>Explore projects</span>
-      <ArrowUpRight className="size-4" aria-hidden="true" />
+      <ArrowUpRight
+        className="size-4 transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+        aria-hidden="true"
+      />
     </GlowButton>
   );
 }
@@ -81,8 +85,33 @@ export function ContactActions({ email, cvUrl }: { email: string; cvUrl?: string
         type="button"
         onClick={handleCopy}
         aria-label={`Copy email ${email}`}
-        className="inline-flex h-12 items-center gap-2 rounded-md border border-[var(--line)] bg-[var(--surface)] px-4 font-[var(--mono)] text-[11px] tracking-[0.06em] text-[var(--ice-text)] transition-colors hover:border-[var(--cyan)]/50 hover:text-[var(--cyan)]"
+        className="inline-flex h-12 items-center gap-2 rounded-md border border-[var(--line)] bg-[var(--surface)] px-4 font-[var(--mono)] text-[11px] tracking-[0.06em] text-[var(--ice-text)] transition-[color,border-color,transform] duration-150 ease-out active:scale-[0.97] hover:border-[var(--cyan)]/50 hover:text-[var(--cyan)]"
       >
+        <AnimatePresence mode="wait" initial={false}>
+          {copied ? (
+            <motion.span
+              key="check"
+              initial={{ scale: 0.7, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.7, opacity: 0 }}
+              transition={{ duration: 0.14, ease: [0.23, 1, 0.32, 1] }}
+              className="inline-flex items-center text-[var(--cyan)]"
+            >
+              <Check className="size-3.5" aria-hidden="true" />
+            </motion.span>
+          ) : (
+            <motion.span
+              key="copy"
+              initial={{ scale: 0.7, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.7, opacity: 0 }}
+              transition={{ duration: 0.14, ease: [0.23, 1, 0.32, 1] }}
+              className="inline-flex items-center"
+            >
+              <Copy className="size-3.5" aria-hidden="true" />
+            </motion.span>
+          )}
+        </AnimatePresence>
         <span role="status" aria-live="polite">
           {copied ? "Email copied" : "Copy email"}
         </span>
@@ -91,8 +120,9 @@ export function ContactActions({ email, cvUrl }: { email: string; cvUrl?: string
         <a
           href={cvUrl}
           download
-          className="inline-flex h-12 items-center gap-2 rounded-md border border-[var(--line)] bg-[var(--surface)] px-4 font-[var(--mono)] text-[11px] tracking-[0.06em] text-[var(--ice-text)] transition-colors hover:border-[var(--cyan)]/50 hover:text-[var(--cyan)]"
+          className="group inline-flex h-12 items-center gap-2 rounded-md border border-[var(--line)] bg-[var(--surface)] px-4 font-[var(--mono)] text-[11px] tracking-[0.06em] text-[var(--ice-text)] transition-[color,border-color,transform] duration-150 ease-out active:scale-[0.97] hover:border-[var(--cyan)]/50 hover:text-[var(--cyan)]"
         >
+          <Download className="size-3.5 transition-transform duration-200 ease-out group-hover:translate-y-0.5" aria-hidden="true" />
           <span>Download CV</span>
         </a>
       ) : null}

@@ -11,6 +11,10 @@ export function ThemeToggle() {
 
   const applyTheme = (nextDark: boolean) => {
     document.documentElement.classList.toggle('dark', nextDark);
+    const metaTheme = document.getElementById('theme-color-meta');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', nextDark ? '#121110' : '#FAF8F4');
+    }
     try {
       localStorage.setItem('theme', nextDark ? 'dark' : 'light');
     } catch {
@@ -70,7 +74,7 @@ export function ThemeToggle() {
         onClick={handleToggle}
         aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
         aria-pressed={isDark}
-        className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[var(--line)] text-[var(--foreground)] transition-colors hover:border-[var(--blue)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+        className="inline-flex h-9 w-9 max-lg:h-11 max-lg:w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--line)] text-[var(--foreground)] transition-colors hover:border-[var(--blue)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
       />
     </div>
   );

@@ -8,5 +8,5 @@ export default defineConfig({
     plugins: [tailwindcss()],
   },
   // Update this if the creative build is deployed to a different domain.
-  site: 'https://portofoliov2.vercel.app',
+  site: 'https://portofolio-bayumutawakkil.vercel.app',
 });

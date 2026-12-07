@@ -45,24 +45,6 @@ export function initFullpage(root: HTMLElement): FullpageController {
   const mm = gsap.matchMedia();
   
   mm.add('(min-width: 1024px)', () => {
-    const expTimeline = document.querySelector<HTMLElement>('#experience [data-exp-timeline]');
-    if (expTimeline) {
-      gsap.fromTo(
-        expTimeline,
-        { scaleY: 0 },
-        {
-          scaleY: 1,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '#experience',
-            start: 'top 80%',
-            end: 'bottom 20%',
-            scrub: true,
-          },
-        }
-      );
-    }
-
     const ctrl = initFullpageDesktop(root);
     return () => ctrl?.destroy();
   });
@@ -104,6 +86,12 @@ export function initFullpage(root: HTMLElement): FullpageController {
     const expRows = document.querySelectorAll<HTMLElement>('#experience article');
     if (expRows.length) {
       expRows.forEach((card, i) => enterOnScroll(card, card, { delay: i * 0.06 }));
+    }
+
+    // 5. Working principles rows
+    const principleRows = document.querySelectorAll<HTMLElement>('#principles .principle-list > div');
+    if (principleRows.length) {
+      principleRows.forEach((row, i) => enterOnScroll(row, row, { delay: i * 0.07 }));
     }
 
     ScrollTrigger.refresh();
@@ -173,51 +161,93 @@ function initFullpageDesktop(root: HTMLElement): FullpageController {
   let animating = false;
   let navigationLockedUntil = 0;
 
-  // ── Stepped Hero (state + timeline) ────────────────────────────────
-  let heroAnimated = false;
-  let heroBusy = false;
-  let heroTl: gsap.core.Timeline | undefined;
+  // ── Hero entrance + subtle desktop mouse parallax ───────────────────
   const heroIndex = panels.findIndex((p) => p.id === 'hero' || p.dataset.hero === 'true');
   const heroPanel = heroIndex >= 0 ? panels[heroIndex] : undefined;
+  let heroParallaxCleanup: (() => void) | undefined;
 
   if (heroPanel) {
     const bayu = heroPanel.querySelector<HTMLElement>('[data-hero-bayu]');
     const muta = heroPanel.querySelector<HTMLElement>('[data-hero-mutawakkil]');
     const photo = heroPanel.querySelector<HTMLElement>('[data-hero-photo]');
-    const heroIndexEl = heroPanel.querySelectorAll<HTMLElement>('.hero-index');
+    const heroMeta = heroPanel.querySelectorAll<HTMLElement>('[data-hero-meta]');
 
-    if (bayu && muta && photo) {
-      gsap.set([bayu, muta], { xPercent: 0, autoAlpha: 1 });
-      gsap.set(photo, { yPercent: 115, autoAlpha: 0 });
+    if (bayu && muta) {
+      gsap.fromTo(
+        [bayu, muta],
+        { y: 20, autoAlpha: 0 },
+        { y: 0, autoAlpha: 1, duration: 0.75, stagger: 0.08, ease: 'power3.out', clearProps: 'transform' }
+      );
+    }
+    if (photo) {
+      gsap.fromTo(
+        photo,
+        { y: 28, autoAlpha: 0 },
+        { y: 0, autoAlpha: 1, duration: 0.85, delay: 0.1, ease: 'power3.out', clearProps: 'transform' }
+      );
+    }
+    if (heroMeta.length) {
+      gsap.fromTo(
+        heroMeta,
+        { y: 14, autoAlpha: 0 },
+        { y: 0, autoAlpha: 1, duration: 0.65, stagger: 0.08, delay: 0.18, ease: 'power3.out' }
+      );
+    }
 
-      heroTl = gsap.timeline({
-        paused: true,
-        defaults: { ease: 'power4.inOut' },
-        onStart: () => {
-          heroBusy = true;
-          window.dispatchEvent(new CustomEvent('section:change', { detail: { sectionId: 'hero-step2' } }));
-        },
-        onComplete: () => { heroAnimated = true; heroBusy = false; },
-        onReverseComplete: () => {
-          heroAnimated = false;
-          heroBusy = false;
-          window.dispatchEvent(new CustomEvent('section:change', { detail: { sectionId: 'hero' } }));
-        },
-      });
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      const bayuX = bayu ? gsap.quickTo(bayu, 'x', { duration: 0.9, ease: 'power2.out' }) : null;
+      const mutaX = muta ? gsap.quickTo(muta, 'x', { duration: 0.9, ease: 'power2.out' }) : null;
+      const photoX = photo ? gsap.quickTo(photo, 'x', { duration: 1.0, ease: 'power2.out' }) : null;
+      const photoY = photo ? gsap.quickTo(photo, 'y', { duration: 1.0, ease: 'power2.out' }) : null;
 
-      heroTl
-        .to(bayu, { xPercent: 55, autoAlpha: 0, duration: 0.7 }, 0)
-        .to(muta, { xPercent: -55, autoAlpha: 0, duration: 0.7 }, 0.08)
-        .to(photo, { yPercent: 0, autoAlpha: 1, duration: 0.95, ease: 'power4.out' }, 0.38)
-        .to(heroIndexEl, { autoAlpha: 0, y: -12, duration: 0.45 }, 0);
+      const onHeroMove = (e: PointerEvent) => {
+        if (current !== heroIndex) return;
+        const nx = e.clientX / window.innerWidth - 0.5;
+        const ny = e.clientY / window.innerHeight - 0.5;
+        bayuX?.(-nx * 14);
+        mutaX?.(nx * 14);
+        photoX?.(nx * 10);
+        photoY?.(ny * 8);
+      };
+      const onHeroLeave = () => {
+        bayuX?.(0);
+        mutaX?.(0);
+        photoX?.(0);
+        photoY?.(0);
+      };
+
+      heroPanel.addEventListener('pointermove', onHeroMove, { passive: true });
+      heroPanel.addEventListener('pointerleave', onHeroLeave);
+      heroParallaxCleanup = () => {
+        heroPanel.removeEventListener('pointermove', onHeroMove);
+        heroPanel.removeEventListener('pointerleave', onHeroLeave);
+      };
     }
   }
 
-  const playHero = () => { if (heroTl && !heroBusy && !heroAnimated) heroTl.play(); };
-  const reverseHero = (immediate = false) => {
-    if (!heroTl) return;
-    if (immediate) { heroTl.pause(0); heroAnimated = false; heroBusy = false; }
-    else if (!heroBusy && heroAnimated) heroTl.reverse();
+  // ── Indikator progres section di tepi kanan layar ──────────────────
+  const rail = document.createElement('nav');
+  rail.className = 'fp-rail';
+  rail.setAttribute('aria-label', 'Section progress');
+  const railButtons: HTMLButtonElement[] = panels.map((panel, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'fp-rail-dot';
+    const label = panel.id ? panel.id.charAt(0).toUpperCase() + panel.id.slice(1) : `Section ${idx + 1}`;
+    btn.setAttribute('aria-label', `Jump to ${label}`);
+    btn.dataset.fpIndex = String(idx);
+    rail.appendChild(btn);
+    return btn;
+  });
+  document.body.appendChild(rail);
+
+  const syncRail = (activeIdx: number) => {
+    railButtons.forEach((btn, idx) => {
+      const isActive = idx === activeIdx;
+      btn.classList.toggle('is-active', isActive);
+      if (isActive) btn.setAttribute('aria-current', 'step');
+      else btn.removeAttribute('aria-current');
+    });
   };
 
   // ── Ukuran & navigasi section ──────────────────────────────────────
@@ -238,18 +268,35 @@ function initFullpageDesktop(root: HTMLElement): FullpageController {
     panel.querySelectorAll<HTMLElement>('.reveal-up, [data-reveal-text]').forEach((el, i) => {
       gsap.to(el, { opacity: 1, y: 0, duration: 0.75, ease: 'power3.out', delay: i * 0.04, overwrite: 'auto' });
     });
+    const expTimeline = panel.querySelector<HTMLElement>('[data-exp-timeline]');
+    if (expTimeline) {
+      gsap.fromTo(expTimeline, { scaleY: 0 }, { scaleY: 1, duration: 0.85, ease: 'power3.out', overwrite: 'auto' });
+    }
     const cards = panel.querySelectorAll<HTMLElement>('.project-card');
     if (cards.length) gsap.to(cards, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out', stagger: 0.06, overwrite: 'auto' });
+
+    const capCards = panel.querySelectorAll<HTMLElement>('.cap-card');
+    if (capCards.length) {
+      gsap.fromTo(capCards, { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: 'power3.out', stagger: 0.06, clearProps: 'transform,opacity', overwrite: 'auto' });
+    }
+    const expCards = panel.querySelectorAll<HTMLElement>('.exp-card');
+    if (expCards.length) {
+      gsap.fromTo(expCards, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: 'power3.out', stagger: 0.05, clearProps: 'transform,opacity', overwrite: 'auto' });
+    }
+    const principles = panel.querySelectorAll<HTMLElement>('.principle-list > div');
+    if (principles.length) {
+      gsap.fromTo(principles, { x: -14, opacity: 0 }, { x: 0, opacity: 1, duration: 0.55, ease: 'power3.out', stagger: 0.08, clearProps: 'transform,opacity', overwrite: 'auto' });
+    }
   };
 
   const goto = (index: number, immediate = false) => {
     const next = Math.max(0, Math.min(panels.length - 1, index));
-    if (!immediate && (animating || heroBusy || next === current)) return;
-    if (next === heroIndex && current !== heroIndex && heroAnimated) reverseHero(false);
+    if (!immediate && (animating || next === current)) return;
 
     if (root.scrollTop !== 0) root.scrollTop = 0;
     animating = !immediate;
     current = next;
+    syncRail(current);
     reveal(panels[current]);
     const targetSection = panels[current];
     if (targetSection) {
@@ -262,7 +309,7 @@ function initFullpageDesktop(root: HTMLElement): FullpageController {
     const targetY = targetSection ? -targetSection.offsetTop : -current * step();
     gsap.to(track, {
       y: targetY,
-      duration: immediate ? 0 : 0.9,
+      duration: immediate ? 0 : 0.85,
       ease: 'power4.inOut',
       overwrite: 'auto',
       force3D: true,
@@ -288,32 +335,21 @@ function initFullpageDesktop(root: HTMLElement): FullpageController {
     return !!el && !atEdgeForIntent(el, intentNext);
   };
 
-  const isHero = () => heroIndex >= 0 && current === heroIndex;
-
   type IntentSelf = { axis?: string | null; event?: Event | null };
 
   const handleDownIntent = (target: EventTarget | null, self?: IntentSelf) => {
-    if (!allowTarget(target) || animating || heroBusy || performance.now() < navigationLockedUntil) return;
+    if (!allowTarget(target) || animating || performance.now() < navigationLockedUntil) return;
     if (self?.axis === 'x') return; // swipe horizontal => bukan navigasi section
     if (shouldConsumeInternally(target, true)) return;
-    navigationLockedUntil = performance.now() + 850;
-    if (isHero()) {
-      if (!heroAnimated) { playHero(); return; }
-      goto(current + 1);
-      return;
-    }
+    navigationLockedUntil = performance.now() + 750;
     goto(current + 1);
   };
 
   const handleUpIntent = (target: EventTarget | null, self?: IntentSelf) => {
-    if (!allowTarget(target) || animating || heroBusy || performance.now() < navigationLockedUntil) return;
+    if (!allowTarget(target) || animating || performance.now() < navigationLockedUntil) return;
     if (self?.axis === 'x') return; // swipe horizontal => bukan navigasi section
     if (shouldConsumeInternally(target, false)) return;
-    navigationLockedUntil = performance.now() + 850;
-    if (isHero()) {
-      if (heroAnimated) { reverseHero(false); return; }
-      return;
-    }
+    navigationLockedUntil = performance.now() + 750;
     goto(current - 1);
   };
 
@@ -336,7 +372,7 @@ function initFullpageDesktop(root: HTMLElement): FullpageController {
   let wheelReset = 0;
   const onWheel = (e: WheelEvent) => {
     if (document.documentElement.classList.contains('work-detail-open')) return;
-    if (!allowTarget(e.target) || animating || heroBusy) { e.preventDefault(); return; }
+    if (!allowTarget(e.target) || animating) { e.preventDefault(); return; }
     if (shouldConsumeInternally(e.target, e.deltaY > 0)) return;
 
     const now = performance.now();
@@ -354,12 +390,13 @@ function initFullpageDesktop(root: HTMLElement): FullpageController {
   };
 
   const onKey = (e: KeyboardEvent) => {
+    if (!allowTarget(e.target)) return;
     // Biarkan button dan tautan memproses Space/Enter secara native.
     if ((e.target as HTMLElement | null)?.closest('input,textarea,select,[contenteditable="true"],button,a[href]')) return;
     if (['ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); handleDownIntent(e.target); }
     if (['ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); handleUpIntent(e.target); }
-    if (e.key === 'Home') { e.preventDefault(); reverseHero(true); goto(0); }
-    if (e.key === 'End') { e.preventDefault(); if (isHero() && !heroAnimated) { heroTl?.progress(1); heroAnimated = true; } goto(panels.length - 1); }
+    if (e.key === 'Home') { e.preventDefault(); goto(0); }
+    if (e.key === 'End') { e.preventDefault(); goto(panels.length - 1); }
   };
 
   const indexForHash = (hash: string) => {
@@ -377,7 +414,6 @@ function initFullpageDesktop(root: HTMLElement): FullpageController {
     const idx = indexForHash(url.hash);
     e.preventDefault();
     history.pushState(null, '', url.hash);
-    if (idx === heroIndex) reverseHero(true);
     goto(idx, false);
   };
 
@@ -388,9 +424,19 @@ function initFullpageDesktop(root: HTMLElement): FullpageController {
     if (!id) return;
     const idx = indexForHash(`#${id}`);
     history.pushState(null, '', `#${id}`);
-    if (idx === heroIndex) reverseHero(true);
     goto(idx, false);
   };
+
+  const onRailClick = (e: MouseEvent) => {
+    const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('[data-fp-index]');
+    if (!btn) return;
+    const idx = Number(btn.dataset.fpIndex ?? -1);
+    if (idx < 0 || idx >= panels.length) return;
+    const id = panels[idx]?.id;
+    if (id) history.pushState(null, '', `#${id}`);
+    goto(idx, false);
+  };
+  rail.addEventListener('click', onRailClick);
 
   const onFocusIn = (e: FocusEvent) => {
     const idx = panels.findIndex((p) => p.contains(e.target as Node));
@@ -405,9 +451,9 @@ function initFullpageDesktop(root: HTMLElement): FullpageController {
   window.addEventListener('fullpage:goto', onFullpageGoto);
 
   const start = indexForHash(window.location.hash);
-  if (start !== heroIndex) { heroTl?.progress(1); heroAnimated = true; }
   gsap.set(track, { y: -start * step() });
   current = start;
+  syncRail(current);
   reveal(panels[0]);
   if (current !== 0) reveal(panels[current]);
   const initialSection = panels[current];
@@ -421,9 +467,11 @@ function initFullpageDesktop(root: HTMLElement): FullpageController {
 
   return {
     destroy() {
+      heroParallaxCleanup?.();
       root.removeEventListener('focusin', onFocusIn);
+      rail.removeEventListener('click', onRailClick);
+      rail.remove();
       observer.kill();
-      heroTl?.kill();
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('wheel', onWheel);
       document.removeEventListener('click', onClick);

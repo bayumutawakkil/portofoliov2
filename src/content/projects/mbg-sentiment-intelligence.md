@@ -19,7 +19,7 @@ features:
 # TODO(placeholder): Ganti dengan URL repositori spesifik MBG Sentiment Intelligence
 externalUrl: https://github.com/bayumutawakkil
 repoUrl: https://github.com/bayumutawakkil
-summary: Eksplorasi analisis sentimen terhadap program Makan Bergizi Gratis untuk membantu pemangku kebijakan membaca opini publik berbasis data.
+summary: Sentiment analysis exploration of Indonesia's Free Nutritious Meal program to help policymakers read public opinion through data.
 ---
 
 MBG Sentiment Intelligence adalah eksplorasi untuk membaca opini publik melalui pendekatan analisis sentimen dan pemrosesan bahasa alami.

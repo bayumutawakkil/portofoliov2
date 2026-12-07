@@ -26,7 +26,6 @@ export interface EnrichedWorkProject {
   liveUrl: string | null;
   repoUrl: string | null;
   externalUrl: string | null;
-  caseStudyUrl: string;
 }
 
 const repoCache = new Map<string, GitHubRepoMeta | null>();
@@ -151,7 +150,6 @@ export async function enrichWorkProjects(entries: ProjectEntry[]): Promise<Enric
         liveUrl,
         repoUrl,
         externalUrl: data.externalUrl ?? null,
-        caseStudyUrl: `/projects/${entry.id}`,
       };
     }),
   );

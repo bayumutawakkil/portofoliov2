@@ -4,16 +4,16 @@ export type NavItem = {
   label: string;
   /** Two-digit index shown in the mobile menu. */
   index: string;
-  /** Absolute route (e.g. "/projects"). When set, the item is a route link. */
+  /** Optional external or route href. When set, the item uses this href directly. */
   href?: string;
 };
 
 /** Single source of truth for primary navigation (desktop + mobile). */
 export const navigation: NavItem[] = [
-  { id: 'about', label: 'About Me', index: '01' },
+  { id: 'about', label: 'Approach', index: '01' },
   { id: 'work', label: 'Works', index: '02' },
-  { id: 'expertise', label: 'Expertise', index: '03' },
+  { id: 'expertise', label: 'Capabilities', index: '03' },
   { id: 'experience', label: 'Experience', index: '04' },
-  { id: 'principles', label: 'Manifesto', index: '05' },
+  { id: 'principles', label: 'Principles', index: '05' },
   { id: 'contact', label: 'Contact', index: '06' },
 ];
