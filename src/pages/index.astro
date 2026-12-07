@@ -511,10 +511,10 @@ const personJsonLd = {
       pageCleanup = () => ac.abort();
     };
 
-    document.addEventListener('astro:page-load', initHomeInteractions);
-    document.addEventListener('astro:before-swap', () => {
-      pageCleanup?.();
-      pageCleanup = undefined;
-    });
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initHomeInteractions, { once: true });
+    } else {
+      initHomeInteractions();
+    }
   </script>
 </BaseLayout>

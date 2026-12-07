@@ -474,11 +474,8 @@ const init = () => {
   });
 };
 
-document.addEventListener('astro:page-load', init);
-document.addEventListener('astro:before-swap', () => {
-  cleanup?.();
-  navCleanup?.();
-  booksToken++;
-  booksCleanup?.();
-  booksCleanup = undefined;
-}, { once: false });
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init, { once: true });
+} else {
+  init();
+}

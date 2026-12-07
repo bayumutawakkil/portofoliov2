@@ -1,6 +1,5 @@
 ---
 import '../styles/global.css';
-import { ClientRouter } from 'astro:transitions';
 const {
   title = 'Bayu Mutawakkil — Software Developer',
   description = 'Personal portfolio of Bayu Mutawakkil, Information Systems student and software developer.',
@@ -34,7 +33,7 @@ const ogImage = new URL(customOgImage ?? '/bayu.png', siteUrl).toString();
     <meta name="twitter:image" content={ogImage} />
 
     <title>{title}</title>
-    <ClientRouter />
+    <link rel="preload" as="image" href="/bayu.webp" type="image/webp" fetchpriority="high" />
     <script is:inline>
       (() => {
         try {
@@ -61,7 +60,18 @@ const ogImage = new URL(customOgImage ?? '/bayu.png', siteUrl).toString();
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body>
