@@ -383,30 +383,70 @@ const init = () => {
       };
     }
 
-    // ── Cursor glow (quickTo avoids creating new tweens on every pointermove) ──
+    // ── Section-reactive background state ─────────────────────────────
+    if (!document.documentElement.dataset.section) {
+      document.documentElement.dataset.section = 'hero';
+    }
+    const onSectionChange = (e: Event) => {
+      const sectionId = (e as CustomEvent<{ sectionId?: string }>).detail?.sectionId;
+      if (sectionId) document.documentElement.dataset.section = sectionId;
+    };
+    window.addEventListener('section:change', onSectionChange);
+
+    // ── Cursor glow & dot-matrix spotlight ────────────────────────────
     let cursorCleanup: (() => void) | undefined;
     if (window.matchMedia('(pointer:fine)').matches) {
       const glow = document.querySelector<HTMLElement>('[data-cursor-glow]');
+      const dotSpotlight = document.querySelector<HTMLElement>('[data-dot-spotlight]');
       let glowVisible = false;
       const moveX = glow ? gsap.quickTo(glow, 'x', { duration: 0.65, ease: 'power2.out' }) : null;
       const moveY = glow ? gsap.quickTo(glow, 'y', { duration: 0.65, ease: 'power2.out' }) : null;
+      const spotPos = { x: window.innerWidth * 0.5, y: window.innerHeight * 0.5 };
+      const spotX = dotSpotlight
+        ? gsap.quickTo(spotPos, 'x', {
+            duration: 0.35,
+            ease: 'power2.out',
+            onUpdate: () => dotSpotlight.style.setProperty('--cursor-x', `${spotPos.x.toFixed(1)}px`),
+          })
+        : null;
+      const spotY = dotSpotlight
+        ? gsap.quickTo(spotPos, 'y', {
+            duration: 0.35,
+            ease: 'power2.out',
+            onUpdate: () => dotSpotlight.style.setProperty('--cursor-y', `${spotPos.y.toFixed(1)}px`),
+          })
+        : null;
       const move = (e: PointerEvent) => {
-        if (!glow || !moveX || !moveY) return;
         if (!glowVisible) {
           glowVisible = true;
-          gsap.set(glow, { opacity: 1 });
+          if (glow) gsap.set(glow, { opacity: 1 });
+          dotSpotlight?.classList.add('is-visible');
         }
-        moveX(e.clientX);
-        moveY(e.clientY);
+        moveX?.(e.clientX);
+        moveY?.(e.clientY);
+        spotX?.(e.clientX);
+        spotY?.(e.clientY);
+      };
+      const leaveViewport = () => {
+        glowVisible = false;
+        if (glow) gsap.to(glow, { opacity: 0, duration: 0.3 });
+        dotSpotlight?.classList.remove('is-visible');
       };
       window.addEventListener('pointermove', move, { passive: true });
+      document.addEventListener('pointerleave', leaveViewport);
       document.querySelectorAll<HTMLElement>('.magnetic').forEach(el => {
         const enter = (e: PointerEvent) => { const b = el.getBoundingClientRect(); gsap.to(el, { x: (e.clientX - b.left - b.width / 2) * 0.12, y: (e.clientY - b.top - b.height / 2) * 0.18, duration: 0.35 }); };
         const leave = () => gsap.to(el, { x: 0, y: 0, duration: 0.6, ease: 'elastic.out(1,.45)' });
         el.addEventListener('pointermove', enter);
         el.addEventListener('pointerleave', leave);
       });
-      cursorCleanup = () => window.removeEventListener('pointermove', move);
+      cursorCleanup = () => {
+        window.removeEventListener('section:change', onSectionChange);
+        window.removeEventListener('pointermove', move);
+        document.removeEventListener('pointerleave', leaveViewport);
+      };
+    } else {
+      cursorCleanup = () => window.removeEventListener('section:change', onSectionChange);
     }
 
     // ── Reduced motion: tampilkan semua, tanpa animasi/Observer ───────
