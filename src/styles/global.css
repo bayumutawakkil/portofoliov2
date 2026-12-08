@@ -213,17 +213,6 @@ html.is-fullpage [data-fullpage-section][data-fullpage-scroll] {
 #work .work-label {
   top: clamp(38px, 5vh, 64px);
 }
-#work.work-section::before {
-  content: "";
-  position: absolute; inset: 0; pointer-events: none;
-  background-image:
-    linear-gradient(color-mix(in srgb, var(--blue) 3.5%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--blue) 3.5%, transparent) 1px, transparent 1px);
-  background-size: 60px 60px;
-  mask-image: radial-gradient(circle at center, black 40%, transparent 85%);
-  -webkit-mask-image: radial-gradient(circle at center, black 40%, transparent 85%);
-  z-index: 1;
-}
 /* work-intro: diposisikan via Tailwind (absolute center + mix-blend-difference) */
 
 /* #work strict (tanpa vertical scroll internal) */
@@ -666,54 +655,49 @@ body { color: var(--ice-text); }
   outline-offset: -3px;
 }
 
-/* Atmosphere — Editorial Dot Matrix + Interactive Spotlight + Section-Reactive Ambient */
-.bg-dot-matrix,
-.bg-dot-spotlight {
+/* Atmosphere — Editorial White Grid + Interactive Cursor Glow + Section-Reactive Ambient */
+.bg-grid-matrix,
+.bg-grid-spotlight {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 0;
 }
 
-.bg-dot-matrix {
-  background-image: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--foreground) 13%, transparent) 1px,
-    transparent 1px
-  );
-  background-size: 28px 28px;
-  opacity: 0.45;
-  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, #000 35%, transparent 100%);
-  mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, #000 35%, transparent 100%);
+.bg-grid-matrix {
+  background-image:
+    linear-gradient(rgba(28, 26, 23, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(28, 26, 23, 0.05) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse 88% 80% at 50% 45%, #000 30%, transparent 100%);
+  mask-image: radial-gradient(ellipse 88% 80% at 50% 45%, #000 30%, transparent 100%);
 }
-.dark .bg-dot-matrix {
-  background-image: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--foreground) 14%, transparent) 1px,
-    transparent 1px
-  );
-  opacity: 0.38;
+.dark .bg-grid-matrix {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
 }
 
-.bg-dot-spotlight {
+.bg-grid-spotlight {
   --cursor-x: 50vw;
   --cursor-y: 50vh;
-  background-image: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--primary) 65%, transparent) 1.25px,
-    transparent 1.25px
-  );
-  background-size: 28px 28px;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--primary) 34%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--primary) 34%, transparent) 1px, transparent 1px);
+  background-size: 56px 56px;
   opacity: 0;
   transition: opacity 0.45s ease;
   -webkit-mask-image: radial-gradient(240px circle at var(--cursor-x) var(--cursor-y), #000 0%, transparent 100%);
   mask-image: radial-gradient(240px circle at var(--cursor-x) var(--cursor-y), #000 0%, transparent 100%);
 }
-.bg-dot-spotlight.is-visible {
-  opacity: 0.72;
+.dark .bg-grid-spotlight {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.28) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.28) 1px, transparent 1px);
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.22));
 }
-.dark .bg-dot-spotlight.is-visible {
-  opacity: 0.85;
+.bg-grid-spotlight.is-visible {
+  opacity: 1;
 }
 
 .ambient {
@@ -790,17 +774,10 @@ html[data-section="contact"] .ambient-two { transform: translate3d(20vw, -24vh, 
 }
 
 @media (hover: none), (pointer: coarse) {
-  .bg-dot-spotlight,
+  .bg-grid-spotlight,
   .cursor-glow {
     display: none;
   }
-}
-.hero::before {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background-image: linear-gradient(color-mix(in srgb, var(--cyan) 6%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--cyan) 6%, transparent) 1px, transparent 1px);
-  background-size: 56px 56px;
-  -webkit-mask-image: radial-gradient(ellipse at 50% 42%, #000 25%, transparent 75%);
-  mask-image: radial-gradient(ellipse at 50% 42%, #000 25%, transparent 75%);
 }
 .hero-aura {
   position: absolute; inset: -14% -34%; z-index: -10; pointer-events: none; filter: blur(30px);

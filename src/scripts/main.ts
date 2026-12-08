@@ -397,30 +397,30 @@ const init = () => {
     let cursorCleanup: (() => void) | undefined;
     if (window.matchMedia('(pointer:fine)').matches) {
       const glow = document.querySelector<HTMLElement>('[data-cursor-glow]');
-      const dotSpotlight = document.querySelector<HTMLElement>('[data-dot-spotlight]');
+      const gridSpotlight = document.querySelector<HTMLElement>('[data-grid-spotlight]');
       let glowVisible = false;
       const moveX = glow ? gsap.quickTo(glow, 'x', { duration: 0.65, ease: 'power2.out' }) : null;
       const moveY = glow ? gsap.quickTo(glow, 'y', { duration: 0.65, ease: 'power2.out' }) : null;
       const spotPos = { x: window.innerWidth * 0.5, y: window.innerHeight * 0.5 };
-      const spotX = dotSpotlight
+      const spotX = gridSpotlight
         ? gsap.quickTo(spotPos, 'x', {
             duration: 0.35,
             ease: 'power2.out',
-            onUpdate: () => dotSpotlight.style.setProperty('--cursor-x', `${spotPos.x.toFixed(1)}px`),
+            onUpdate: () => gridSpotlight.style.setProperty('--cursor-x', `${spotPos.x.toFixed(1)}px`),
           })
         : null;
-      const spotY = dotSpotlight
+      const spotY = gridSpotlight
         ? gsap.quickTo(spotPos, 'y', {
             duration: 0.35,
             ease: 'power2.out',
-            onUpdate: () => dotSpotlight.style.setProperty('--cursor-y', `${spotPos.y.toFixed(1)}px`),
+            onUpdate: () => gridSpotlight.style.setProperty('--cursor-y', `${spotPos.y.toFixed(1)}px`),
           })
         : null;
       const move = (e: PointerEvent) => {
         if (!glowVisible) {
           glowVisible = true;
           if (glow) gsap.set(glow, { opacity: 1 });
-          dotSpotlight?.classList.add('is-visible');
+          gridSpotlight?.classList.add('is-visible');
         }
         moveX?.(e.clientX);
         moveY?.(e.clientY);
@@ -430,7 +430,7 @@ const init = () => {
       const leaveViewport = () => {
         glowVisible = false;
         if (glow) gsap.to(glow, { opacity: 0, duration: 0.3 });
-        dotSpotlight?.classList.remove('is-visible');
+        gridSpotlight?.classList.remove('is-visible');
       };
       window.addEventListener('pointermove', move, { passive: true });
       document.addEventListener('pointerleave', leaveViewport);
