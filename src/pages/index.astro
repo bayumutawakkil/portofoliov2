@@ -12,11 +12,12 @@ import {
   EdgeProgressiveBlur,
   ScrambleLabel,
 } from '../components/interactive/PortfolioUX';
-import { profile, capabilities, experience } from '../data/site';
+import { getPortfolioSiteData } from '../lib/sanity';
 import { getOrderedProjects } from '../data/project-gallery';
 import { enrichWorkProjects } from '../data/project-enrichment';
 
-const galleryProjects = await getOrderedProjects();
+const [{ profile, capabilities, experience, creativeHome, siteSettings }, galleryProjects] =
+  await Promise.all([getPortfolioSiteData(), getOrderedProjects()]);
 const enrichedProjects = await enrichWorkProjects(galleryProjects);
 const siteUrl = Astro.site ?? new URL(Astro.url.origin);
 const personJsonLd = {
@@ -34,7 +35,10 @@ const personJsonLd = {
   },
 };
 ---
-<BaseLayout>
+<BaseLayout
+  title={creativeHome?.seo?.title ?? siteSettings?.seo?.title}
+  description={creativeHome?.seo?.description ?? siteSettings?.seo?.description}
+>
   <script type="application/ld+json" set:html={JSON.stringify(personJsonLd)} />
   <div class="site-shell" id="top">
     <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -93,7 +97,13 @@ const personJsonLd = {
         </div>
 
         <div class="hero-bottom relative z-[4] mt-auto shrink-0 max-lg:mt-[clamp(16px,6vh,32px)] lg:pb-16" data-hero-meta>
-          <p class="hero-intro reveal-up max-w-[46ch] max-lg:text-[14px] max-lg:leading-[1.55]">I’m <strong>Bayu Mutawakkil</strong> — an Information Systems student exploring the intersection of software engineering, business processes, and thoughtful digital experiences.</p>
+          <p class="hero-intro reveal-up max-w-[46ch] max-lg:text-[14px] max-lg:leading-[1.55]">
+            {creativeHome?.heroIntro ? (
+              creativeHome.heroIntro
+            ) : (
+              <>I’m <strong>Bayu Mutawakkil</strong> — an Information Systems student exploring the intersection of software engineering, business processes, and thoughtful digital experiences.</>
+            )}
+          </p>
           <div class="hero-actions reveal-up">
             <HeroExploreButton client:load />
             <a class="text-link max-lg:hidden" href="#about">More about me <span>↓</span></a>
@@ -404,7 +414,10 @@ const personJsonLd = {
       <section class="contact-section section-pad flex h-auto min-h-[100svh] flex-col overflow-visible lg:h-[calc(100dvh-var(--nav-h))] lg:max-h-[calc(100dvh-var(--nav-h))] lg:min-h-0 lg:overflow-hidden" id="contact">
         <div class="section-heading shrink-0"><span class="section-number">06 — WHAT'S NEXT</span><span class="section-aside">LET'S MAKE SOMETHING MATTER</span></div>
         <div class="contact-content flex min-h-0 flex-1 flex-col justify-center lg:min-h-0">
-          <AvailabilityBadge client:visible label="OPEN TO COLLABORATION & OPPORTUNITIES" />
+          <AvailabilityBadge
+            client:visible
+            label={siteSettings?.availabilityLabel || 'OPEN TO COLLABORATION & OPPORTUNITIES'}
+          />
           <h2>Have a problem<br/>worth <span>solving?</span></h2>
           <p>I’m always interested in thoughtful conversations, meaningful projects, and opportunities to learn through building.</p>
           <ContactActions client:visible email={profile.email} cvUrl={profile.cvUrl} />
